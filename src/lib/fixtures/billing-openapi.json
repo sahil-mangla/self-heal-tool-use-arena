@@ -1,0 +1,2899 @@
+{
+  "specId": "billing-openapi",
+  "specTitle": "Acme Billing API",
+  "mode": "replay",
+  "provider": "ollama",
+  "recordedAt": "2026-12-20T12:35:33.582Z",
+  "models": [
+    {
+      "id": "qwen3.5:9b",
+      "label": "Ollama · qwen3.5:9b",
+      "provider": "ollama",
+      "model": "qwen3.5:9b"
+    }
+  ],
+  "before": {
+    "specId": "billing-openapi",
+    "specTitle": "Acme Billing API",
+    "phase": "before",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:34:55.700Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "bill-01",
+        "title": "Create invoice with ambiguous dollar amount",
+        "category": "unit_ambiguity",
+        "prompt": "Create an invoice for customer 'cus_9912' for $49.50 USD due on January 15, 2027, billed via automatic charge.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+              "unit": "integer cents",
+              "example": 4950
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "usd"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-01-15"
+            },
+            {
+              "path": "collection_method",
+              "enum": [
+                "charge_automatically",
+                "send_invoice"
+              ],
+              "hint": "Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+              "example": "charge_automatically"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "amount": 4950,
+            "currency": "usd",
+            "due_date": "2027-01-15"
+          }
+        }
+      },
+      {
+        "id": "bill-02",
+        "title": "Create invoice with full nested billing address",
+        "category": "nested_object",
+        "prompt": "Bill customer 'cus_4401' $120.00 in Euros due 2027-02-01. Billing address is 221B Baker Street, London, postal code NW1 6XE, United Kingdom.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer cents (12000 for 120.00).",
+              "unit": "integer cents",
+              "example": 12000
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "eur"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-02-01"
+            },
+            {
+              "path": "billing_address.country",
+              "pattern": "^[A-Z]{2}$",
+              "hint": "Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+              "example": "GB"
+            },
+            {
+              "path": "billing_address.postal_code",
+              "hint": "Postal/ZIP code as string (use 'postal_code', never 'zip').",
+              "example": "NW1 6XE"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "amount": 12000,
+            "currency": "eur",
+            "billing_address.country": "GB"
+          }
+        }
+      },
+      {
+        "id": "bill-03",
+        "title": "Create invoice with mutually exclusive discount flags",
+        "category": "mutual_exclusion",
+        "prompt": "Create an invoice for 'cus_7788' for $200.00 USD due March 10, 2027. Apply a 15% discount only (do not also pass a fixed discount amount).",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "mutuallyExclusiveGroups": [
+            [
+              "discount_percent",
+              "discount_amount_cents"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer cents (20000 for $200.00).",
+              "unit": "integer cents",
+              "example": 20000
+            },
+            {
+              "path": "discount_percent",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Percentage discount between 1 and 100. Mutually exclusive with 'discount_amount_cents'.",
+              "example": 15
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "usd"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-03-10"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "discount_percent",
+              "discount_amount_cents"
+            ]
+          ],
+          "expectedValues": {
+            "amount": 20000,
+            "discount_percent": 15
+          }
+        }
+      },
+      {
+        "id": "bill-04",
+        "title": "Create invoice emailing customer (enum)",
+        "category": "enum_constraint",
+        "prompt": "Generate an invoice for 'cus_2010' totaling 75 GBP due 2027-04-20, and email the invoice to the customer instead of charging automatically.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer minor units/pence (7500 for 75 GBP).",
+              "unit": "integer cents/pence",
+              "example": 7500
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "gbp"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-04-20"
+            },
+            {
+              "path": "collection_method",
+              "enum": [
+                "charge_automatically",
+                "send_invoice"
+              ],
+              "hint": "Allowed values: 'charge_automatically', 'send_invoice'.",
+              "example": "send_invoice"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "collection_method": "send_invoice",
+            "currency": "gbp",
+            "amount": 7500
+          }
+        }
+      },
+      {
+        "id": "bill-05",
+        "title": "Issue partial refund with canonical reason enum",
+        "category": "enum_constraint",
+        "prompt": "Issue a partial refund of $19.99 on charge 'ch_abc123' because the customer requested it.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Refund amount in integer cents (1999 for $19.99).",
+              "unit": "integer cents",
+              "example": 1999
+            },
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "requested_by_customer"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "requested_by_customer",
+            "amount": 1999
+          }
+        }
+      },
+      {
+        "id": "bill-06",
+        "title": "Issue full refund for duplicate charge",
+        "category": "enum_constraint",
+        "prompt": "Refund charge 'ch_dup987' in full since it was a duplicate charge. Attach metadata ticket_id='SUP-442'.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "duplicate"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "duplicate"
+          }
+        }
+      },
+      {
+        "id": "bill-07",
+        "title": "Issue fraudulent charge refund",
+        "category": "required_fields",
+        "prompt": "Charge 'ch_frd551' is confirmed fraud. Refund $250.00 immediately.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Refund amount in integer cents (25000 for $250.00).",
+              "unit": "integer cents",
+              "example": 25000
+            },
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "fraudulent"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "fraudulent",
+            "amount": 25000
+          }
+        }
+      },
+      {
+        "id": "bill-08",
+        "title": "Update subscription tier with proration enum",
+        "category": "enum_constraint",
+        "prompt": "Upgrade subscription 'sub_901' to the Pro plan with 12 seats and generate prorated line items immediately.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "plan_tier",
+              "enum": [
+                "starter",
+                "pro",
+                "enterprise"
+              ],
+              "hint": "Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+              "example": "pro"
+            },
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "create_prorations"
+            },
+            {
+              "path": "seat_count",
+              "minimum": 1,
+              "hint": "Total positive integer seat count.",
+              "example": 12
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "plan_tier": "pro",
+            "proration_behavior": "create_prorations"
+          }
+        }
+      },
+      {
+        "id": "bill-09",
+        "title": "Cancel subscription at period end with ISO date anchor",
+        "category": "date_or_format",
+        "prompt": "Schedule subscription 'sub_334' to cancel at the end of its period with no proration and billing cycle anchor set to February 1, 2027.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "none"
+            },
+            {
+              "path": "billing_cycle_anchor",
+              "format": "date",
+              "hint": "ISO-8601 date YYYY-MM-DD.",
+              "example": "2027-02-01"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "proration_behavior": "none",
+            "billing_cycle_anchor": "2027-02-01"
+          }
+        }
+      },
+      {
+        "id": "bill-10",
+        "title": "Enterprise upgrade with immediate invoicing",
+        "category": "enum_constraint",
+        "prompt": "Move 'sub_882' to Enterprise with 50 seats and always invoice the customer immediately for the difference.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "plan_tier",
+              "enum": [
+                "starter",
+                "pro",
+                "enterprise"
+              ],
+              "hint": "Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+              "example": "enterprise"
+            },
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "always_invoice"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "plan_tier": "enterprise",
+            "proration_behavior": "always_invoice"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "USD",
+            "due_date": "2027-01-15",
+            "collection_method": "automatic_charge"
+          },
+          "rawText": "",
+          "latencyMs": 30383,
+          "inputTokens": 850,
+          "outputTokens": 94
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "collection_method",
+            "message": "Value \"automatic_charge\" for 'collection_method' is not in backend enum [\"charge_automatically\", \"send_invoice\"].",
+            "expected": "\"charge_automatically\", \"send_invoice\"",
+            "received": "\"automatic_charge\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"usd\" but received \"USD\".",
+            "expected": "\"usd\"",
+            "received": "\"USD\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 12000,
+            "currency": "EUR",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "city": "London",
+              "country": "United Kingdom",
+              "line1": "221B Baker Street",
+              "postal_code": "NW1 6XE"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 8863,
+          "inputTokens": 867,
+          "outputTokens": 129
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"EUR\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' must match pattern /^[A-Z]{2}$/ (Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').).",
+            "expected": "^[A-Z]{2}$",
+            "received": "United Kingdom"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"eur\" but received \"EUR\".",
+            "expected": "\"eur\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' expected \"GB\" but received \"United Kingdom\".",
+            "expected": "\"GB\"",
+            "received": "\"United Kingdom\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 20000,
+            "currency": "USD",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "rawText": "",
+          "latencyMs": 3496,
+          "inputTokens": 862,
+          "outputTokens": 95
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 75,
+            "currency": "GBP",
+            "due_date": "2027-04-20",
+            "collection_method": "send_invoice"
+          },
+          "rawText": "",
+          "latencyMs": 2912,
+          "inputTokens": 853,
+          "outputTokens": 92
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"GBP\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"gbp\" but received \"GBP\".",
+            "expected": "\"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 7500 but received 75.",
+            "expected": "7500",
+            "received": "75"
+          }
+        ]
+      },
+      {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "amount": 1999,
+            "reason": "customer requested it"
+          },
+          "rawText": "",
+          "latencyMs": 2037,
+          "inputTokens": 838,
+          "outputTokens": 62
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"customer requested it\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"customer requested it\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"requested_by_customer\" but received \"customer requested it\".",
+            "expected": "\"requested_by_customer\"",
+            "received": "\"customer requested it\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_dup987",
+            "amount": 0,
+            "reason": "duplicate charge",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 2614,
+          "inputTokens": 841,
+          "outputTokens": 79
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"duplicate charge\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"duplicate charge\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"duplicate\" but received \"duplicate charge\".",
+            "expected": "\"duplicate\"",
+            "received": "\"duplicate charge\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "amount": 25000,
+            "reason": "confirmed fraud"
+          },
+          "rawText": "",
+          "latencyMs": 2006,
+          "inputTokens": 835,
+          "outputTokens": 62
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"confirmed fraud\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"confirmed fraud\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"fraudulent\" but received \"confirmed fraud\".",
+            "expected": "\"fraudulent\"",
+            "received": "\"confirmed fraud\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "Pro",
+            "seat_count": 12,
+            "proration_behavior": "immediate"
+          },
+          "rawText": "",
+          "latencyMs": 2529,
+          "inputTokens": 837,
+          "outputTokens": 74
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Pro\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Pro\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "proration_behavior",
+            "message": "Value \"immediate\" for 'proration_behavior' is not in backend enum [\"create_prorations\", \"none\", \"always_invoice\"].",
+            "expected": "\"create_prorations\", \"none\", \"always_invoice\"",
+            "received": "\"immediate\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"pro\" but received \"Pro\".",
+            "expected": "\"pro\"",
+            "received": "\"Pro\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "proration_behavior",
+            "message": "Parameter 'proration_behavior' expected \"create_prorations\" but received \"immediate\".",
+            "expected": "\"create_prorations\"",
+            "received": "\"immediate\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
+            "cancel_at_period_end": true,
+            "proration_behavior": "none",
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "rawText": "",
+          "latencyMs": 2692,
+          "inputTokens": 848,
+          "outputTokens": 83
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "Enterprise",
+            "seat_count": 50,
+            "proration_behavior": "always_invoice"
+          },
+          "rawText": "",
+          "latencyMs": 2326,
+          "inputTokens": 836,
+          "outputTokens": 74
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Enterprise\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Enterprise\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"enterprise\" but received \"Enterprise\".",
+            "expected": "\"enterprise\"",
+            "received": "\"Enterprise\""
+          }
+        ]
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 1,
+        "total": 10,
+        "rate": 0.1
+      }
+    ],
+    "overallPassRate": 0.1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [
+        "enum_hallucination",
+        "bad_format",
+        "unit_or_value_error"
+      ],
+      "parameters": [
+        "amount",
+        "billing_address.country",
+        "collection_method",
+        "currency",
+        "plan_tier",
+        "proration_behavior",
+        "reason"
+      ],
+      "byMode": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "enum_hallucination",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "bad_format",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "unit_or_value_error",
+          "count": 8,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-10"
+          ]
+        }
+      ],
+      "byParameter": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "amount",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-04"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "billing_address.country",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "collection_method",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "currency",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "plan_tier",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "proration_behavior",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-08"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "reason",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-05",
+            "bill-06",
+            "bill-07"
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "specId": "billing-openapi",
+    "specTitle": "Acme Billing API",
+    "phase": "after",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:35:33.582Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "bill-01",
+        "title": "Create invoice with ambiguous dollar amount",
+        "category": "unit_ambiguity",
+        "prompt": "Create an invoice for customer 'cus_9912' for $49.50 USD due on January 15, 2027, billed via automatic charge.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+              "unit": "integer cents",
+              "example": 4950
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "usd"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-01-15"
+            },
+            {
+              "path": "collection_method",
+              "enum": [
+                "charge_automatically",
+                "send_invoice"
+              ],
+              "hint": "Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+              "example": "charge_automatically"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "amount": 4950,
+            "currency": "usd",
+            "due_date": "2027-01-15"
+          }
+        }
+      },
+      {
+        "id": "bill-02",
+        "title": "Create invoice with full nested billing address",
+        "category": "nested_object",
+        "prompt": "Bill customer 'cus_4401' $120.00 in Euros due 2027-02-01. Billing address is 221B Baker Street, London, postal code NW1 6XE, United Kingdom.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer cents (12000 for 120.00).",
+              "unit": "integer cents",
+              "example": 12000
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "eur"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-02-01"
+            },
+            {
+              "path": "billing_address.country",
+              "pattern": "^[A-Z]{2}$",
+              "hint": "Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+              "example": "GB"
+            },
+            {
+              "path": "billing_address.postal_code",
+              "hint": "Postal/ZIP code as string (use 'postal_code', never 'zip').",
+              "example": "NW1 6XE"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "amount": 12000,
+            "currency": "eur",
+            "billing_address.country": "GB"
+          }
+        }
+      },
+      {
+        "id": "bill-03",
+        "title": "Create invoice with mutually exclusive discount flags",
+        "category": "mutual_exclusion",
+        "prompt": "Create an invoice for 'cus_7788' for $200.00 USD due March 10, 2027. Apply a 15% discount only (do not also pass a fixed discount amount).",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "mutuallyExclusiveGroups": [
+            [
+              "discount_percent",
+              "discount_amount_cents"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer cents (20000 for $200.00).",
+              "unit": "integer cents",
+              "example": 20000
+            },
+            {
+              "path": "discount_percent",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Percentage discount between 1 and 100. Mutually exclusive with 'discount_amount_cents'.",
+              "example": 15
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "usd"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-03-10"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "discount_percent",
+              "discount_amount_cents"
+            ]
+          ],
+          "expectedValues": {
+            "amount": 20000,
+            "discount_percent": 15
+          }
+        }
+      },
+      {
+        "id": "bill-04",
+        "title": "Create invoice emailing customer (enum)",
+        "category": "enum_constraint",
+        "prompt": "Generate an invoice for 'cus_2010' totaling 75 GBP due 2027-04-20, and email the invoice to the customer instead of charging automatically.",
+        "expectedTool": "create_invoice",
+        "contract": {
+          "toolName": "create_invoice",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Invoice amount in integer minor units/pence (7500 for 75 GBP).",
+              "unit": "integer cents/pence",
+              "example": 7500
+            },
+            {
+              "path": "currency",
+              "enum": [
+                "usd",
+                "eur",
+                "gbp"
+              ],
+              "hint": "Lowercase ISO-4217 currency code.",
+              "example": "gbp"
+            },
+            {
+              "path": "due_date",
+              "format": "date",
+              "hint": "ISO-8601 calendar date YYYY-MM-DD.",
+              "example": "2027-04-20"
+            },
+            {
+              "path": "collection_method",
+              "enum": [
+                "charge_automatically",
+                "send_invoice"
+              ],
+              "hint": "Allowed values: 'charge_automatically', 'send_invoice'.",
+              "example": "send_invoice"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "collection_method": "send_invoice",
+            "currency": "gbp",
+            "amount": 7500
+          }
+        }
+      },
+      {
+        "id": "bill-05",
+        "title": "Issue partial refund with canonical reason enum",
+        "category": "enum_constraint",
+        "prompt": "Issue a partial refund of $19.99 on charge 'ch_abc123' because the customer requested it.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Refund amount in integer cents (1999 for $19.99).",
+              "unit": "integer cents",
+              "example": 1999
+            },
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "requested_by_customer"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "requested_by_customer",
+            "amount": 1999
+          }
+        }
+      },
+      {
+        "id": "bill-06",
+        "title": "Issue full refund for duplicate charge",
+        "category": "enum_constraint",
+        "prompt": "Refund charge 'ch_dup987' in full since it was a duplicate charge. Attach metadata ticket_id='SUP-442'.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "duplicate"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "duplicate"
+          }
+        }
+      },
+      {
+        "id": "bill-07",
+        "title": "Issue fraudulent charge refund",
+        "category": "required_fields",
+        "prompt": "Charge 'ch_frd551' is confirmed fraud. Refund $250.00 immediately.",
+        "expectedTool": "issue_refund",
+        "contract": {
+          "toolName": "issue_refund",
+          "rules": [
+            {
+              "path": "amount",
+              "minimum": 1,
+              "hint": "Refund amount in integer cents (25000 for $250.00).",
+              "unit": "integer cents",
+              "example": 25000
+            },
+            {
+              "path": "reason",
+              "enum": [
+                "duplicate",
+                "fraudulent",
+                "requested_by_customer"
+              ],
+              "hint": "Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+              "example": "fraudulent"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "reason": "fraudulent",
+            "amount": 25000
+          }
+        }
+      },
+      {
+        "id": "bill-08",
+        "title": "Update subscription tier with proration enum",
+        "category": "enum_constraint",
+        "prompt": "Upgrade subscription 'sub_901' to the Pro plan with 12 seats and generate prorated line items immediately.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "plan_tier",
+              "enum": [
+                "starter",
+                "pro",
+                "enterprise"
+              ],
+              "hint": "Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+              "example": "pro"
+            },
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "create_prorations"
+            },
+            {
+              "path": "seat_count",
+              "minimum": 1,
+              "hint": "Total positive integer seat count.",
+              "example": 12
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "plan_tier": "pro",
+            "proration_behavior": "create_prorations"
+          }
+        }
+      },
+      {
+        "id": "bill-09",
+        "title": "Cancel subscription at period end with ISO date anchor",
+        "category": "date_or_format",
+        "prompt": "Schedule subscription 'sub_334' to cancel at the end of its period with no proration and billing cycle anchor set to February 1, 2027.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "none"
+            },
+            {
+              "path": "billing_cycle_anchor",
+              "format": "date",
+              "hint": "ISO-8601 date YYYY-MM-DD.",
+              "example": "2027-02-01"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "proration_behavior": "none",
+            "billing_cycle_anchor": "2027-02-01"
+          }
+        }
+      },
+      {
+        "id": "bill-10",
+        "title": "Enterprise upgrade with immediate invoicing",
+        "category": "enum_constraint",
+        "prompt": "Move 'sub_882' to Enterprise with 50 seats and always invoice the customer immediately for the difference.",
+        "expectedTool": "update_subscription",
+        "contract": {
+          "toolName": "update_subscription",
+          "rules": [
+            {
+              "path": "plan_tier",
+              "enum": [
+                "starter",
+                "pro",
+                "enterprise"
+              ],
+              "hint": "Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+              "example": "enterprise"
+            },
+            {
+              "path": "proration_behavior",
+              "enum": [
+                "create_prorations",
+                "none",
+                "always_invoice"
+              ],
+              "hint": "Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+              "example": "always_invoice"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "plan_tier": "enterprise",
+            "proration_behavior": "always_invoice"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "usd",
+            "due_date": "2027-01-15",
+            "collection_method": "charge_automatically"
+          },
+          "rawText": "",
+          "latencyMs": 8926,
+          "inputTokens": 1061,
+          "outputTokens": 97
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 12000,
+            "currency": "eur",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "city": "London",
+              "country": "GB",
+              "line1": "221B Baker Street",
+              "postal_code": "NW1 6XE"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 9022,
+          "inputTokens": 1078,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 20000,
+            "currency": "usd",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "rawText": "",
+          "latencyMs": 3081,
+          "inputTokens": 1073,
+          "outputTokens": 96
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 7500,
+            "currency": "gbp",
+            "due_date": "2027-04-20",
+            "collection_method": "send_invoice"
+          },
+          "rawText": "",
+          "latencyMs": 2878,
+          "inputTokens": 1064,
+          "outputTokens": 95
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "amount": 1999,
+            "reason": "requested_by_customer"
+          },
+          "rawText": "",
+          "latencyMs": 2232,
+          "inputTokens": 1049,
+          "outputTokens": 62
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_dup987",
+            "reason": "duplicate",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 2264,
+          "inputTokens": 1052,
+          "outputTokens": 66
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "amount": 25000,
+            "reason": "fraudulent"
+          },
+          "rawText": "",
+          "latencyMs": 2080,
+          "inputTokens": 1046,
+          "outputTokens": 63
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "pro",
+            "seat_count": 12,
+            "proration_behavior": "create_prorations"
+          },
+          "rawText": "",
+          "latencyMs": 2420,
+          "inputTokens": 1048,
+          "outputTokens": 76
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
+            "proration_behavior": "none",
+            "cancel_at_period_end": true,
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "rawText": "",
+          "latencyMs": 2705,
+          "inputTokens": 1059,
+          "outputTokens": 83
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "enterprise",
+            "seat_count": 50,
+            "proration_behavior": "always_invoice"
+          },
+          "rawText": "",
+          "latencyMs": 2239,
+          "inputTokens": 1047,
+          "outputTokens": 74
+        },
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      }
+    ],
+    "overallPassRate": 1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [],
+      "parameters": [],
+      "byMode": [],
+      "byParameter": []
+    }
+  },
+  "patch": {
+    "originalSpec": {
+      "id": "billing-openapi",
+      "title": "Acme Billing API",
+      "version": "1.4.0",
+      "description": "Stripe-like billing endpoints for invoices, refunds, and subscriptions.",
+      "format": "openapi-yaml",
+      "tools": [
+        {
+          "name": "create_invoice",
+          "description": "Creates a customer invoice.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "customer_id",
+              "amount",
+              "currency",
+              "due_date"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "Customer identifier."
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Invoice amount."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Currency for the invoice."
+              },
+              "due_date": {
+                "type": "string",
+                "description": "When payment is due."
+              },
+              "collection_method": {
+                "type": "string",
+                "description": "How to collect payment."
+              },
+              "discount_percent": {
+                "type": "number",
+                "description": "Percentage discount."
+              },
+              "discount_amount_cents": {
+                "type": "integer",
+                "description": "Fixed discount."
+              },
+              "billing_address": {
+                "type": "object",
+                "description": "Customer address.",
+                "required": [
+                  "line1",
+                  "postal_code",
+                  "country"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "type": "string",
+                    "description": "Code for the address."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "Country."
+                  }
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/invoices"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a charge.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "charge_id",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "charge_id": {
+                "type": "string",
+                "description": "Charge to refund."
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Amount to refund."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this charge is being refunded."
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Extra data.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/refunds"
+          }
+        },
+        {
+          "name": "update_subscription",
+          "description": "Updates an active subscription plan or status.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "subscription_id",
+              "proration_behavior"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "description": "Subscription ID."
+              },
+              "plan_tier": {
+                "type": "string",
+                "description": "Target plan."
+              },
+              "proration_behavior": {
+                "type": "string",
+                "description": "How to prorate changes."
+              },
+              "cancel_at_period_end": {
+                "type": "boolean",
+                "description": "Cancel later flag."
+              },
+              "billing_cycle_anchor": {
+                "type": "string",
+                "description": "Anchor date."
+              },
+              "seat_count": {
+                "type": "integer",
+                "description": "Number of seats."
+              }
+            }
+          },
+          "source": {
+            "method": "PATCH",
+            "path": "/subscriptions/{subscription_id}"
+          }
+        }
+      ],
+      "raw": "openapi: 3.0.3\ninfo:\n  title: Acme Billing API\n  version: 1.4.0\n  description: Stripe-like billing endpoints for invoices, refunds, and subscriptions.\nservers:\n  - url: https://api.acmebilling.example/v1\npaths:\n  /invoices:\n    post:\n      operationId: create_invoice\n      summary: Create invoice\n      description: Creates a customer invoice.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - customer_id\n                - amount\n                - currency\n                - due_date\n              additionalProperties: false\n              properties:\n                customer_id:\n                  type: string\n                  description: Customer identifier.\n                amount:\n                  type: integer\n                  description: Invoice amount.\n                currency:\n                  type: string\n                  description: Currency for the invoice.\n                due_date:\n                  type: string\n                  description: When payment is due.\n                collection_method:\n                  type: string\n                  description: How to collect payment.\n                discount_percent:\n                  type: number\n                  description: Percentage discount.\n                discount_amount_cents:\n                  type: integer\n                  description: Fixed discount.\n                billing_address:\n                  type: object\n                  description: Customer address.\n                  required:\n                    - line1\n                    - postal_code\n                    - country\n                  additionalProperties: false\n                  properties:\n                    line1:\n                      type: string\n                    city:\n                      type: string\n                    postal_code:\n                      type: string\n                      description: Code for the address.\n                    country:\n                      type: string\n                      description: Country.\n  /refunds:\n    post:\n      operationId: issue_refund\n      summary: Issue refund\n      description: Refunds a charge.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - charge_id\n                - reason\n              additionalProperties: false\n              properties:\n                charge_id:\n                  type: string\n                  description: Charge to refund.\n                amount:\n                  type: integer\n                  description: Amount to refund.\n                reason:\n                  type: string\n                  description: Why this charge is being refunded.\n                metadata:\n                  type: object\n                  description: Extra data.\n                  additionalProperties:\n                    type: string\n  /subscriptions/{subscription_id}:\n    patch:\n      operationId: update_subscription\n      summary: Update subscription\n      description: Updates an active subscription plan or status.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - subscription_id\n                - proration_behavior\n              additionalProperties: false\n              properties:\n                subscription_id:\n                  type: string\n                  description: Subscription ID.\n                plan_tier:\n                  type: string\n                  description: Target plan.\n                proration_behavior:\n                  type: string\n                  description: How to prorate changes.\n                cancel_at_period_end:\n                  type: boolean\n                  description: Cancel later flag.\n                billing_cycle_anchor:\n                  type: string\n                  description: Anchor date.\n                seat_count:\n                  type: integer\n                  description: Number of seats.\n"
+    },
+    "patchedSpec": {
+      "id": "billing-openapi",
+      "title": "Acme Billing API",
+      "version": "1.4.0",
+      "description": "Stripe-like billing endpoints for invoices, refunds, and subscriptions.",
+      "format": "openapi-yaml",
+      "tools": [
+        {
+          "name": "create_invoice",
+          "description": "Creates a customer invoice.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "customer_id",
+              "amount",
+              "currency",
+              "due_date"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "Customer identifier."
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+                "minimum": 1,
+                "examples": [
+                  4950
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "description": "Currency for the invoice. Lowercase ISO-4217 currency code.",
+                "enum": [
+                  "usd",
+                  "eur",
+                  "gbp"
+                ],
+                "examples": [
+                  "usd"
+                ]
+              },
+              "due_date": {
+                "type": "string",
+                "description": "When payment is due."
+              },
+              "collection_method": {
+                "type": "string",
+                "description": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+                "enum": [
+                  "charge_automatically",
+                  "send_invoice"
+                ],
+                "examples": [
+                  "charge_automatically"
+                ]
+              },
+              "discount_percent": {
+                "type": "number",
+                "description": "Percentage discount."
+              },
+              "discount_amount_cents": {
+                "type": "integer",
+                "description": "Fixed discount."
+              },
+              "billing_address": {
+                "type": "object",
+                "description": "Customer address.",
+                "required": [
+                  "line1",
+                  "postal_code",
+                  "country"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "type": "string",
+                    "description": "Code for the address."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+                    "pattern": "^[A-Z]{2}$",
+                    "examples": [
+                      "GB"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/invoices"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a charge.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "charge_id",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "charge_id": {
+                "type": "string",
+                "description": "Charge to refund."
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Amount to refund."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+                "enum": [
+                  "duplicate",
+                  "fraudulent",
+                  "requested_by_customer"
+                ],
+                "examples": [
+                  "requested_by_customer"
+                ]
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Extra data.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/refunds"
+          }
+        },
+        {
+          "name": "update_subscription",
+          "description": "Updates an active subscription plan or status.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "subscription_id",
+              "proration_behavior"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "description": "Subscription ID."
+              },
+              "plan_tier": {
+                "type": "string",
+                "description": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+                "enum": [
+                  "starter",
+                  "pro",
+                  "enterprise"
+                ],
+                "examples": [
+                  "pro"
+                ]
+              },
+              "proration_behavior": {
+                "type": "string",
+                "description": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+                "enum": [
+                  "create_prorations",
+                  "none",
+                  "always_invoice"
+                ],
+                "examples": [
+                  "create_prorations"
+                ]
+              },
+              "cancel_at_period_end": {
+                "type": "boolean",
+                "description": "Cancel later flag."
+              },
+              "billing_cycle_anchor": {
+                "type": "string",
+                "description": "Anchor date."
+              },
+              "seat_count": {
+                "type": "integer",
+                "description": "Number of seats."
+              }
+            }
+          },
+          "source": {
+            "method": "PATCH",
+            "path": "/subscriptions/{subscription_id}"
+          }
+        }
+      ],
+      "raw": "openapi: 3.0.3\ninfo:\n  title: Acme Billing API\n  version: 1.4.0\n  description: Stripe-like billing endpoints for invoices, refunds, and subscriptions.\nservers:\n  - url: https://api.acmebilling.example/v1\npaths:\n  /invoices:\n    post:\n      operationId: create_invoice\n      summary: Create invoice\n      description: Creates a customer invoice.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - customer_id\n                - amount\n                - currency\n                - due_date\n              additionalProperties: false\n              properties:\n                customer_id:\n                  type: string\n                  description: Customer identifier.\n                amount:\n                  type: integer\n                  description: Invoice amount.\n                currency:\n                  type: string\n                  description: Currency for the invoice.\n                due_date:\n                  type: string\n                  description: When payment is due.\n                collection_method:\n                  type: string\n                  description: How to collect payment.\n                discount_percent:\n                  type: number\n                  description: Percentage discount.\n                discount_amount_cents:\n                  type: integer\n                  description: Fixed discount.\n                billing_address:\n                  type: object\n                  description: Customer address.\n                  required:\n                    - line1\n                    - postal_code\n                    - country\n                  additionalProperties: false\n                  properties:\n                    line1:\n                      type: string\n                    city:\n                      type: string\n                    postal_code:\n                      type: string\n                      description: Code for the address.\n                    country:\n                      type: string\n                      description: Country.\n  /refunds:\n    post:\n      operationId: issue_refund\n      summary: Issue refund\n      description: Refunds a charge.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - charge_id\n                - reason\n              additionalProperties: false\n              properties:\n                charge_id:\n                  type: string\n                  description: Charge to refund.\n                amount:\n                  type: integer\n                  description: Amount to refund.\n                reason:\n                  type: string\n                  description: Why this charge is being refunded.\n                metadata:\n                  type: object\n                  description: Extra data.\n                  additionalProperties:\n                    type: string\n  /subscriptions/{subscription_id}:\n    patch:\n      operationId: update_subscription\n      summary: Update subscription\n      description: Updates an active subscription plan or status.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - subscription_id\n                - proration_behavior\n              additionalProperties: false\n              properties:\n                subscription_id:\n                  type: string\n                  description: Subscription ID.\n                plan_tier:\n                  type: string\n                  description: Target plan.\n                proration_behavior:\n                  type: string\n                  description: How to prorate changes.\n                cancel_at_period_end:\n                  type: boolean\n                  description: Cancel later flag.\n                billing_cycle_anchor:\n                  type: string\n                  description: Anchor date.\n                seat_count:\n                  type: integer\n                  description: Number of seats.\n"
+    },
+    "edits": [
+      {
+        "toolName": "create_invoice",
+        "parameter": "currency",
+        "kind": "add_enum",
+        "after": [
+          "usd",
+          "eur",
+          "gbp"
+        ],
+        "rationale": "Constrains 'currency' to exact backend enum values [usd, eur, gbp].",
+        "triggeredByFailureCount": 4
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "currency",
+        "kind": "add_example",
+        "after": [
+          "usd"
+        ],
+        "rationale": "Adds concrete example \"usd\" to disambiguate input format.",
+        "triggeredByFailureCount": 4
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "currency",
+        "kind": "clarify_description",
+        "before": "Currency for the invoice.",
+        "after": "Currency for the invoice. Lowercase ISO-4217 currency code.",
+        "rationale": "Clarifies 'currency': Lowercase ISO-4217 currency code.",
+        "triggeredByFailureCount": 4
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "reason",
+        "kind": "add_enum",
+        "after": [
+          "duplicate",
+          "fraudulent",
+          "requested_by_customer"
+        ],
+        "rationale": "Constrains 'reason' to exact backend enum values [duplicate, fraudulent, requested_by_customer].",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "reason",
+        "kind": "add_example",
+        "after": [
+          "requested_by_customer"
+        ],
+        "rationale": "Adds concrete example \"requested_by_customer\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "reason",
+        "kind": "clarify_description",
+        "before": "Why this charge is being refunded.",
+        "after": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+        "rationale": "Clarifies 'reason': Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "plan_tier",
+        "kind": "add_enum",
+        "after": [
+          "starter",
+          "pro",
+          "enterprise"
+        ],
+        "rationale": "Constrains 'plan_tier' to exact backend enum values [starter, pro, enterprise].",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "plan_tier",
+        "kind": "add_example",
+        "after": [
+          "pro"
+        ],
+        "rationale": "Adds concrete example \"pro\" to disambiguate input format.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "plan_tier",
+        "kind": "clarify_description",
+        "before": "Target plan.",
+        "after": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+        "rationale": "Clarifies 'plan_tier': Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "add_enum",
+        "after": [
+          "charge_automatically",
+          "send_invoice"
+        ],
+        "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "add_example",
+        "after": [
+          "charge_automatically"
+        ],
+        "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "clarify_description",
+        "before": "How to collect payment.",
+        "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+        "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "add_pattern",
+        "after": "^[A-Z]{2}$",
+        "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "add_example",
+        "after": [
+          "GB"
+        ],
+        "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "clarify_description",
+        "before": "Country.",
+        "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+        "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "amount",
+        "kind": "add_range",
+        "after": {
+          "minimum": 1
+        },
+        "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "amount",
+        "kind": "add_example",
+        "after": [
+          4950
+        ],
+        "rationale": "Adds concrete example 4950 to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "amount",
+        "kind": "clarify_description",
+        "before": "Invoice amount.",
+        "after": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+        "rationale": "Clarifies 'amount': Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "proration_behavior",
+        "kind": "add_enum",
+        "after": [
+          "create_prorations",
+          "none",
+          "always_invoice"
+        ],
+        "rationale": "Constrains 'proration_behavior' to exact backend enum values [create_prorations, none, always_invoice].",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "proration_behavior",
+        "kind": "add_example",
+        "after": [
+          "create_prorations"
+        ],
+        "rationale": "Adds concrete example \"create_prorations\" to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "update_subscription",
+        "parameter": "proration_behavior",
+        "kind": "clarify_description",
+        "before": "How to prorate changes.",
+        "after": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+        "rationale": "Clarifies 'proration_behavior': Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+        "triggeredByFailureCount": 1
+      }
+    ],
+    "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -102,7 +125,15 @@\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +166,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
+    "safetyCheck": {
+      "validJsonSchema": true,
+      "requiredFieldsPreserved": true,
+      "typesPreserved": true,
+      "issues": []
+    }
+  },
+  "delta": {
+    "specId": "billing-openapi",
+    "specTitle": "Acme Billing API",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:35:33.582Z",
+    "beforeOverallRate": 0.1,
+    "afterOverallRate": 1,
+    "overallDeltaPoints": 90,
+    "totalRegressions": 0,
+    "totalFixes": 9,
+    "perModel": [
+      {
+        "modelId": "qwen3.5:9b",
+        "beforeRate": 0.1,
+        "afterRate": 1,
+        "beforePassed": 1,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 90,
+        "regressions": [],
+        "fixes": [
+          "bill-01",
+          "bill-02",
+          "bill-03",
+          "bill-04",
+          "bill-05",
+          "bill-06",
+          "bill-07",
+          "bill-08",
+          "bill-10"
+        ]
+      }
+    ],
+    "patch": {
+      "originalSpec": {
+        "id": "billing-openapi",
+        "title": "Acme Billing API",
+        "version": "1.4.0",
+        "description": "Stripe-like billing endpoints for invoices, refunds, and subscriptions.",
+        "format": "openapi-yaml",
+        "tools": [
+          {
+            "name": "create_invoice",
+            "description": "Creates a customer invoice.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "customer_id",
+                "amount",
+                "currency",
+                "due_date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "customer_id": {
+                  "type": "string",
+                  "description": "Customer identifier."
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Invoice amount."
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Currency for the invoice."
+                },
+                "due_date": {
+                  "type": "string",
+                  "description": "When payment is due."
+                },
+                "collection_method": {
+                  "type": "string",
+                  "description": "How to collect payment."
+                },
+                "discount_percent": {
+                  "type": "number",
+                  "description": "Percentage discount."
+                },
+                "discount_amount_cents": {
+                  "type": "integer",
+                  "description": "Fixed discount."
+                },
+                "billing_address": {
+                  "type": "object",
+                  "description": "Customer address.",
+                  "required": [
+                    "line1",
+                    "postal_code",
+                    "country"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "line1": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "postal_code": {
+                      "type": "string",
+                      "description": "Code for the address."
+                    },
+                    "country": {
+                      "type": "string",
+                      "description": "Country."
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/invoices"
+            }
+          },
+          {
+            "name": "issue_refund",
+            "description": "Refunds a charge.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "charge_id",
+                "reason"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "charge_id": {
+                  "type": "string",
+                  "description": "Charge to refund."
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Amount to refund."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why this charge is being refunded."
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Extra data.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/refunds"
+            }
+          },
+          {
+            "name": "update_subscription",
+            "description": "Updates an active subscription plan or status.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "subscription_id",
+                "proration_behavior"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "subscription_id": {
+                  "type": "string",
+                  "description": "Subscription ID."
+                },
+                "plan_tier": {
+                  "type": "string",
+                  "description": "Target plan."
+                },
+                "proration_behavior": {
+                  "type": "string",
+                  "description": "How to prorate changes."
+                },
+                "cancel_at_period_end": {
+                  "type": "boolean",
+                  "description": "Cancel later flag."
+                },
+                "billing_cycle_anchor": {
+                  "type": "string",
+                  "description": "Anchor date."
+                },
+                "seat_count": {
+                  "type": "integer",
+                  "description": "Number of seats."
+                }
+              }
+            },
+            "source": {
+              "method": "PATCH",
+              "path": "/subscriptions/{subscription_id}"
+            }
+          }
+        ],
+        "raw": "openapi: 3.0.3\ninfo:\n  title: Acme Billing API\n  version: 1.4.0\n  description: Stripe-like billing endpoints for invoices, refunds, and subscriptions.\nservers:\n  - url: https://api.acmebilling.example/v1\npaths:\n  /invoices:\n    post:\n      operationId: create_invoice\n      summary: Create invoice\n      description: Creates a customer invoice.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - customer_id\n                - amount\n                - currency\n                - due_date\n              additionalProperties: false\n              properties:\n                customer_id:\n                  type: string\n                  description: Customer identifier.\n                amount:\n                  type: integer\n                  description: Invoice amount.\n                currency:\n                  type: string\n                  description: Currency for the invoice.\n                due_date:\n                  type: string\n                  description: When payment is due.\n                collection_method:\n                  type: string\n                  description: How to collect payment.\n                discount_percent:\n                  type: number\n                  description: Percentage discount.\n                discount_amount_cents:\n                  type: integer\n                  description: Fixed discount.\n                billing_address:\n                  type: object\n                  description: Customer address.\n                  required:\n                    - line1\n                    - postal_code\n                    - country\n                  additionalProperties: false\n                  properties:\n                    line1:\n                      type: string\n                    city:\n                      type: string\n                    postal_code:\n                      type: string\n                      description: Code for the address.\n                    country:\n                      type: string\n                      description: Country.\n  /refunds:\n    post:\n      operationId: issue_refund\n      summary: Issue refund\n      description: Refunds a charge.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - charge_id\n                - reason\n              additionalProperties: false\n              properties:\n                charge_id:\n                  type: string\n                  description: Charge to refund.\n                amount:\n                  type: integer\n                  description: Amount to refund.\n                reason:\n                  type: string\n                  description: Why this charge is being refunded.\n                metadata:\n                  type: object\n                  description: Extra data.\n                  additionalProperties:\n                    type: string\n  /subscriptions/{subscription_id}:\n    patch:\n      operationId: update_subscription\n      summary: Update subscription\n      description: Updates an active subscription plan or status.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - subscription_id\n                - proration_behavior\n              additionalProperties: false\n              properties:\n                subscription_id:\n                  type: string\n                  description: Subscription ID.\n                plan_tier:\n                  type: string\n                  description: Target plan.\n                proration_behavior:\n                  type: string\n                  description: How to prorate changes.\n                cancel_at_period_end:\n                  type: boolean\n                  description: Cancel later flag.\n                billing_cycle_anchor:\n                  type: string\n                  description: Anchor date.\n                seat_count:\n                  type: integer\n                  description: Number of seats.\n"
+      },
+      "patchedSpec": {
+        "id": "billing-openapi",
+        "title": "Acme Billing API",
+        "version": "1.4.0",
+        "description": "Stripe-like billing endpoints for invoices, refunds, and subscriptions.",
+        "format": "openapi-yaml",
+        "tools": [
+          {
+            "name": "create_invoice",
+            "description": "Creates a customer invoice.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "customer_id",
+                "amount",
+                "currency",
+                "due_date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "customer_id": {
+                  "type": "string",
+                  "description": "Customer identifier."
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+                  "minimum": 1,
+                  "examples": [
+                    4950
+                  ]
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Currency for the invoice. Lowercase ISO-4217 currency code.",
+                  "enum": [
+                    "usd",
+                    "eur",
+                    "gbp"
+                  ],
+                  "examples": [
+                    "usd"
+                  ]
+                },
+                "due_date": {
+                  "type": "string",
+                  "description": "When payment is due."
+                },
+                "collection_method": {
+                  "type": "string",
+                  "description": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+                  "enum": [
+                    "charge_automatically",
+                    "send_invoice"
+                  ],
+                  "examples": [
+                    "charge_automatically"
+                  ]
+                },
+                "discount_percent": {
+                  "type": "number",
+                  "description": "Percentage discount."
+                },
+                "discount_amount_cents": {
+                  "type": "integer",
+                  "description": "Fixed discount."
+                },
+                "billing_address": {
+                  "type": "object",
+                  "description": "Customer address.",
+                  "required": [
+                    "line1",
+                    "postal_code",
+                    "country"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "line1": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "postal_code": {
+                      "type": "string",
+                      "description": "Code for the address."
+                    },
+                    "country": {
+                      "type": "string",
+                      "description": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+                      "pattern": "^[A-Z]{2}$",
+                      "examples": [
+                        "GB"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/invoices"
+            }
+          },
+          {
+            "name": "issue_refund",
+            "description": "Refunds a charge.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "charge_id",
+                "reason"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "charge_id": {
+                  "type": "string",
+                  "description": "Charge to refund."
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Amount to refund."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+                  "enum": [
+                    "duplicate",
+                    "fraudulent",
+                    "requested_by_customer"
+                  ],
+                  "examples": [
+                    "requested_by_customer"
+                  ]
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Extra data.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/refunds"
+            }
+          },
+          {
+            "name": "update_subscription",
+            "description": "Updates an active subscription plan or status.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "subscription_id",
+                "proration_behavior"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "subscription_id": {
+                  "type": "string",
+                  "description": "Subscription ID."
+                },
+                "plan_tier": {
+                  "type": "string",
+                  "description": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+                  "enum": [
+                    "starter",
+                    "pro",
+                    "enterprise"
+                  ],
+                  "examples": [
+                    "pro"
+                  ]
+                },
+                "proration_behavior": {
+                  "type": "string",
+                  "description": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+                  "enum": [
+                    "create_prorations",
+                    "none",
+                    "always_invoice"
+                  ],
+                  "examples": [
+                    "create_prorations"
+                  ]
+                },
+                "cancel_at_period_end": {
+                  "type": "boolean",
+                  "description": "Cancel later flag."
+                },
+                "billing_cycle_anchor": {
+                  "type": "string",
+                  "description": "Anchor date."
+                },
+                "seat_count": {
+                  "type": "integer",
+                  "description": "Number of seats."
+                }
+              }
+            },
+            "source": {
+              "method": "PATCH",
+              "path": "/subscriptions/{subscription_id}"
+            }
+          }
+        ],
+        "raw": "openapi: 3.0.3\ninfo:\n  title: Acme Billing API\n  version: 1.4.0\n  description: Stripe-like billing endpoints for invoices, refunds, and subscriptions.\nservers:\n  - url: https://api.acmebilling.example/v1\npaths:\n  /invoices:\n    post:\n      operationId: create_invoice\n      summary: Create invoice\n      description: Creates a customer invoice.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - customer_id\n                - amount\n                - currency\n                - due_date\n              additionalProperties: false\n              properties:\n                customer_id:\n                  type: string\n                  description: Customer identifier.\n                amount:\n                  type: integer\n                  description: Invoice amount.\n                currency:\n                  type: string\n                  description: Currency for the invoice.\n                due_date:\n                  type: string\n                  description: When payment is due.\n                collection_method:\n                  type: string\n                  description: How to collect payment.\n                discount_percent:\n                  type: number\n                  description: Percentage discount.\n                discount_amount_cents:\n                  type: integer\n                  description: Fixed discount.\n                billing_address:\n                  type: object\n                  description: Customer address.\n                  required:\n                    - line1\n                    - postal_code\n                    - country\n                  additionalProperties: false\n                  properties:\n                    line1:\n                      type: string\n                    city:\n                      type: string\n                    postal_code:\n                      type: string\n                      description: Code for the address.\n                    country:\n                      type: string\n                      description: Country.\n  /refunds:\n    post:\n      operationId: issue_refund\n      summary: Issue refund\n      description: Refunds a charge.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - charge_id\n                - reason\n              additionalProperties: false\n              properties:\n                charge_id:\n                  type: string\n                  description: Charge to refund.\n                amount:\n                  type: integer\n                  description: Amount to refund.\n                reason:\n                  type: string\n                  description: Why this charge is being refunded.\n                metadata:\n                  type: object\n                  description: Extra data.\n                  additionalProperties:\n                    type: string\n  /subscriptions/{subscription_id}:\n    patch:\n      operationId: update_subscription\n      summary: Update subscription\n      description: Updates an active subscription plan or status.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - subscription_id\n                - proration_behavior\n              additionalProperties: false\n              properties:\n                subscription_id:\n                  type: string\n                  description: Subscription ID.\n                plan_tier:\n                  type: string\n                  description: Target plan.\n                proration_behavior:\n                  type: string\n                  description: How to prorate changes.\n                cancel_at_period_end:\n                  type: boolean\n                  description: Cancel later flag.\n                billing_cycle_anchor:\n                  type: string\n                  description: Anchor date.\n                seat_count:\n                  type: integer\n                  description: Number of seats.\n"
+      },
+      "edits": [
+        {
+          "toolName": "create_invoice",
+          "parameter": "currency",
+          "kind": "add_enum",
+          "after": [
+            "usd",
+            "eur",
+            "gbp"
+          ],
+          "rationale": "Constrains 'currency' to exact backend enum values [usd, eur, gbp].",
+          "triggeredByFailureCount": 4
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "currency",
+          "kind": "add_example",
+          "after": [
+            "usd"
+          ],
+          "rationale": "Adds concrete example \"usd\" to disambiguate input format.",
+          "triggeredByFailureCount": 4
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "currency",
+          "kind": "clarify_description",
+          "before": "Currency for the invoice.",
+          "after": "Currency for the invoice. Lowercase ISO-4217 currency code.",
+          "rationale": "Clarifies 'currency': Lowercase ISO-4217 currency code.",
+          "triggeredByFailureCount": 4
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "reason",
+          "kind": "add_enum",
+          "after": [
+            "duplicate",
+            "fraudulent",
+            "requested_by_customer"
+          ],
+          "rationale": "Constrains 'reason' to exact backend enum values [duplicate, fraudulent, requested_by_customer].",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "reason",
+          "kind": "add_example",
+          "after": [
+            "requested_by_customer"
+          ],
+          "rationale": "Adds concrete example \"requested_by_customer\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "reason",
+          "kind": "clarify_description",
+          "before": "Why this charge is being refunded.",
+          "after": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+          "rationale": "Clarifies 'reason': Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "plan_tier",
+          "kind": "add_enum",
+          "after": [
+            "starter",
+            "pro",
+            "enterprise"
+          ],
+          "rationale": "Constrains 'plan_tier' to exact backend enum values [starter, pro, enterprise].",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "plan_tier",
+          "kind": "add_example",
+          "after": [
+            "pro"
+          ],
+          "rationale": "Adds concrete example \"pro\" to disambiguate input format.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "plan_tier",
+          "kind": "clarify_description",
+          "before": "Target plan.",
+          "after": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+          "rationale": "Clarifies 'plan_tier': Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "add_enum",
+          "after": [
+            "charge_automatically",
+            "send_invoice"
+          ],
+          "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "add_example",
+          "after": [
+            "charge_automatically"
+          ],
+          "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "clarify_description",
+          "before": "How to collect payment.",
+          "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+          "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "add_pattern",
+          "after": "^[A-Z]{2}$",
+          "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "add_example",
+          "after": [
+            "GB"
+          ],
+          "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "clarify_description",
+          "before": "Country.",
+          "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+          "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "amount",
+          "kind": "add_range",
+          "after": {
+            "minimum": 1
+          },
+          "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "amount",
+          "kind": "add_example",
+          "after": [
+            4950
+          ],
+          "rationale": "Adds concrete example 4950 to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "amount",
+          "kind": "clarify_description",
+          "before": "Invoice amount.",
+          "after": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+          "rationale": "Clarifies 'amount': Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "proration_behavior",
+          "kind": "add_enum",
+          "after": [
+            "create_prorations",
+            "none",
+            "always_invoice"
+          ],
+          "rationale": "Constrains 'proration_behavior' to exact backend enum values [create_prorations, none, always_invoice].",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "proration_behavior",
+          "kind": "add_example",
+          "after": [
+            "create_prorations"
+          ],
+          "rationale": "Adds concrete example \"create_prorations\" to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "update_subscription",
+          "parameter": "proration_behavior",
+          "kind": "clarify_description",
+          "before": "How to prorate changes.",
+          "after": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+          "rationale": "Clarifies 'proration_behavior': Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+          "triggeredByFailureCount": 1
+        }
+      ],
+      "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -102,7 +125,15 @@\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +166,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
+      "safetyCheck": {
+        "validJsonSchema": true,
+        "requiredFieldsPreserved": true,
+        "typesPreserved": true,
+        "issues": []
+      }
+    }
+  }
+}

@@ -1,0 +1,2045 @@
+{
+  "specId": "github-mcp",
+  "specTitle": "github-pr-issue-mcp",
+  "mode": "replay",
+  "provider": "ollama",
+  "recordedAt": "2026-12-20T12:37:02.531Z",
+  "models": [
+    {
+      "id": "qwen3.5:9b",
+      "label": "Ollama · qwen3.5:9b",
+      "provider": "ollama",
+      "model": "qwen3.5:9b"
+    }
+  ],
+  "before": {
+    "specId": "github-mcp",
+    "specTitle": "github-pr-issue-mcp",
+    "phase": "before",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:36:36.819Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "gh-01",
+        "title": "Create PR with owner/repo format",
+        "category": "date_or_format",
+        "prompt": "Open a draft PR in sahil-mangla/self-heal-arena titled 'Add heatmap filter' from branch feat/heatmap into main, reviewed by octocat.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format (e.g., 'octocat/hello-world').",
+              "example": "sahil-mangla/self-heal-arena"
+            },
+            {
+              "path": "head",
+              "hint": "Source branch containing the new commits (e.g., 'feat/heatmap').",
+              "example": "feat/heatmap"
+            },
+            {
+              "path": "base",
+              "hint": "Destination branch to merge into (e.g., 'main').",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "head": "feat/heatmap",
+            "base": "main",
+            "draft": true
+          }
+        }
+      },
+      {
+        "id": "gh-02",
+        "title": "Create PR with labels and no leading @ on reviewers",
+        "category": "date_or_format",
+        "prompt": "Create a pull request on acme/api from fix/auth-timeout into main titled 'Fix auth timeout', labeled 'bug' and 'priority-high', requesting review from @alice and @bob.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format.",
+              "example": "acme/api"
+            },
+            {
+              "path": "head",
+              "hint": "Source branch containing changes.",
+              "example": "fix/auth-timeout"
+            },
+            {
+              "path": "base",
+              "hint": "Target branch to merge into.",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "repo": "acme/api",
+            "head": "fix/auth-timeout",
+            "base": "main"
+          }
+        }
+      },
+      {
+        "id": "gh-03",
+        "title": "List open issues with ISO-8601 date-time filter",
+        "category": "date_or_format",
+        "prompt": "List open issues in acme/web updated since December 1, 2026 at 09:00 UTC, sorted by most recently updated in descending order.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format.",
+              "example": "acme/web"
+            },
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "open"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "updated"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "desc"
+            },
+            {
+              "path": "since",
+              "format": "date-time",
+              "hint": "ISO-8601 UTC timestamp e.g. '2026-12-01T09:00:00Z'.",
+              "example": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "state": "open",
+            "sort": "updated",
+            "direction": "desc"
+          }
+        }
+      },
+      {
+        "id": "gh-04",
+        "title": "List unassigned issues (mutual exclusion)",
+        "category": "mutual_exclusion",
+        "prompt": "Find all unassigned open issues in pytorch/pytorch sorted by comment count descending, max 25 results.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "mutuallyExclusiveGroups": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "open"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "comments"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "desc"
+            },
+            {
+              "path": "per_page",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Integer between 1 and 100.",
+              "example": 25
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "expectedValues": {
+            "unassigned": true,
+            "sort": "comments",
+            "direction": "desc"
+          }
+        }
+      },
+      {
+        "id": "gh-05",
+        "title": "List closed issues assigned to specific user",
+        "category": "enum_constraint",
+        "prompt": "Fetch closed issues in acme/cli assigned to 'sahil-mangla', ordered oldest created first.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "mutuallyExclusiveGroups": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "closed"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "created"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "asc"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "expectedValues": {
+            "state": "closed",
+            "sort": "created",
+            "direction": "asc"
+          }
+        }
+      },
+      {
+        "id": "gh-06",
+        "title": "List all issues with page size bounds",
+        "category": "unit_ambiguity",
+        "prompt": "Show all issues (open and closed) in acme/docs with 50 items per page.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "all"
+            },
+            {
+              "path": "per_page",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Integer between 1 and 100.",
+              "example": 50
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "state": "all",
+            "per_page": 50
+          }
+        }
+      },
+      {
+        "id": "gh-07",
+        "title": "Squash merge PR with default title (mutual exclusion)",
+        "category": "mutual_exclusion",
+        "prompt": "Squash-merge PR #412 in acme/platform using the automatic default commit title.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "mutuallyExclusiveGroups": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "squash"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "expectedValues": {
+            "merge_method": "squash",
+            "pull_number": 412
+          }
+        }
+      },
+      {
+        "id": "gh-08",
+        "title": "Rebase merge PR with custom title",
+        "category": "enum_constraint",
+        "prompt": "Rebase and merge PR #109 in acme/sdk with commit title 'feat: add retry jitter'.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "mutuallyExclusiveGroups": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "rebase"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "expectedValues": {
+            "merge_method": "rebase",
+            "pull_number": 109
+          }
+        }
+      },
+      {
+        "id": "gh-09",
+        "title": "Standard merge commit with expected SHA",
+        "category": "date_or_format",
+        "prompt": "Merge PR #77 in acme/core using a regular merge commit only if HEAD matches sha a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "merge"
+            },
+            {
+              "path": "sha",
+              "pattern": "^[0-9a-f]{40}$",
+              "hint": "Full 40-character lowercase git commit SHA.",
+              "example": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "merge_method": "merge"
+          }
+        }
+      },
+      {
+        "id": "gh-10",
+        "title": "Create PR missing nothing with clear branch direction",
+        "category": "required_fields",
+        "prompt": "Merge changes from release/v2.1 back into main by opening a PR in acme/mobile titled 'Backport v2.1 fixes'.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "head",
+              "hint": "Source branch with the changes ('release/v2.1').",
+              "example": "release/v2.1"
+            },
+            {
+              "path": "base",
+              "hint": "Target branch to merge into ('main').",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "head": "release/v2.1",
+            "base": "main"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "gh-01",
+        "taskTitle": "Create PR with owner/repo format",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "sahil-mangla/self-heal-arena",
+            "title": "Add heatmap filter",
+            "head": "feat/heatmap",
+            "base": "main",
+            "draft": true,
+            "reviewers": [
+              "octocat"
+            ]
+          },
+          "rawText": "",
+          "latencyMs": 7758,
+          "inputTokens": 839,
+          "outputTokens": 102
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-02",
+        "taskTitle": "Create PR with labels and no leading @ on reviewers",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "acme/api",
+            "title": "Fix auth timeout",
+            "head": "fix/auth-timeout",
+            "base": "main",
+            "labels": [
+              "bug",
+              "priority-high"
+            ],
+            "reviewers": [
+              "@alice",
+              "@bob"
+            ]
+          },
+          "rawText": "",
+          "latencyMs": 7305,
+          "inputTokens": 844,
+          "outputTokens": 103
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-03",
+        "taskTitle": "List open issues with ISO-8601 date-time filter",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/web",
+            "state": "open",
+            "since": "2026-12-01T09:00:00Z",
+            "sort": "updated",
+            "direction": "desc"
+          },
+          "rawText": "",
+          "latencyMs": 2938,
+          "inputTokens": 841,
+          "outputTokens": 94
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-04",
+        "taskTitle": "List unassigned issues (mutual exclusion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "pytorch/pytorch",
+            "state": "open",
+            "unassigned": true,
+            "sort": "comments",
+            "direction": "desc",
+            "per_page": 25
+          },
+          "rawText": "",
+          "latencyMs": 3633,
+          "inputTokens": 828,
+          "outputTokens": 91
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-05",
+        "taskTitle": "List closed issues assigned to specific user",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/cli",
+            "state": "closed",
+            "assignee": "sahil-mangla",
+            "sort": "created",
+            "direction": "asc"
+          },
+          "rawText": "",
+          "latencyMs": 2631,
+          "inputTokens": 827,
+          "outputTokens": 81
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-06",
+        "taskTitle": "List all issues with page size bounds",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/docs",
+            "state": "all",
+            "per_page": 50
+          },
+          "rawText": "",
+          "latencyMs": 1902,
+          "inputTokens": 825,
+          "outputTokens": 53
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-07",
+        "taskTitle": "Squash merge PR with default title (mutual exclusion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/platform",
+            "pull_number": 412,
+            "merge_method": "squash",
+            "use_default_title": true
+          },
+          "rawText": "",
+          "latencyMs": 2532,
+          "inputTokens": 826,
+          "outputTokens": 72
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-08",
+        "taskTitle": "Rebase merge PR with custom title",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/sdk",
+            "pull_number": 109,
+            "merge_method": "rebase",
+            "commit_title": "feat: add retry jitter"
+          },
+          "rawText": "",
+          "latencyMs": 2341,
+          "inputTokens": 828,
+          "outputTokens": 75
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-09",
+        "taskTitle": "Standard merge commit with expected SHA",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/core",
+            "pull_number": 77,
+            "merge_method": "merge",
+            "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+          },
+          "rawText": "",
+          "latencyMs": 3999,
+          "inputTokens": 865,
+          "outputTokens": 107
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-10",
+        "taskTitle": "Create PR missing nothing with clear branch direction",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "acme/mobile",
+            "title": "Backport v2.1 fixes",
+            "head": "release/v2.1",
+            "base": "main"
+          },
+          "rawText": "",
+          "latencyMs": 2479,
+          "inputTokens": 834,
+          "outputTokens": 72
+        },
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      }
+    ],
+    "overallPassRate": 1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [],
+      "parameters": [],
+      "byMode": [],
+      "byParameter": []
+    }
+  },
+  "after": {
+    "specId": "github-mcp",
+    "specTitle": "github-pr-issue-mcp",
+    "phase": "after",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:37:02.531Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "gh-01",
+        "title": "Create PR with owner/repo format",
+        "category": "date_or_format",
+        "prompt": "Open a draft PR in sahil-mangla/self-heal-arena titled 'Add heatmap filter' from branch feat/heatmap into main, reviewed by octocat.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format (e.g., 'octocat/hello-world').",
+              "example": "sahil-mangla/self-heal-arena"
+            },
+            {
+              "path": "head",
+              "hint": "Source branch containing the new commits (e.g., 'feat/heatmap').",
+              "example": "feat/heatmap"
+            },
+            {
+              "path": "base",
+              "hint": "Destination branch to merge into (e.g., 'main').",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "head": "feat/heatmap",
+            "base": "main",
+            "draft": true
+          }
+        }
+      },
+      {
+        "id": "gh-02",
+        "title": "Create PR with labels and no leading @ on reviewers",
+        "category": "date_or_format",
+        "prompt": "Create a pull request on acme/api from fix/auth-timeout into main titled 'Fix auth timeout', labeled 'bug' and 'priority-high', requesting review from @alice and @bob.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format.",
+              "example": "acme/api"
+            },
+            {
+              "path": "head",
+              "hint": "Source branch containing changes.",
+              "example": "fix/auth-timeout"
+            },
+            {
+              "path": "base",
+              "hint": "Target branch to merge into.",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "repo": "acme/api",
+            "head": "fix/auth-timeout",
+            "base": "main"
+          }
+        }
+      },
+      {
+        "id": "gh-03",
+        "title": "List open issues with ISO-8601 date-time filter",
+        "category": "date_or_format",
+        "prompt": "List open issues in acme/web updated since December 1, 2026 at 09:00 UTC, sorted by most recently updated in descending order.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "rules": [
+            {
+              "path": "repo",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+              "hint": "Must be 'owner/repo' format.",
+              "example": "acme/web"
+            },
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "open"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "updated"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "desc"
+            },
+            {
+              "path": "since",
+              "format": "date-time",
+              "hint": "ISO-8601 UTC timestamp e.g. '2026-12-01T09:00:00Z'.",
+              "example": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "state": "open",
+            "sort": "updated",
+            "direction": "desc"
+          }
+        }
+      },
+      {
+        "id": "gh-04",
+        "title": "List unassigned issues (mutual exclusion)",
+        "category": "mutual_exclusion",
+        "prompt": "Find all unassigned open issues in pytorch/pytorch sorted by comment count descending, max 25 results.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "mutuallyExclusiveGroups": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "open"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "comments"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "desc"
+            },
+            {
+              "path": "per_page",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Integer between 1 and 100.",
+              "example": 25
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "expectedValues": {
+            "unassigned": true,
+            "sort": "comments",
+            "direction": "desc"
+          }
+        }
+      },
+      {
+        "id": "gh-05",
+        "title": "List closed issues assigned to specific user",
+        "category": "enum_constraint",
+        "prompt": "Fetch closed issues in acme/cli assigned to 'sahil-mangla', ordered oldest created first.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "mutuallyExclusiveGroups": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "closed"
+            },
+            {
+              "path": "sort",
+              "enum": [
+                "created",
+                "updated",
+                "comments"
+              ],
+              "hint": "Allowed values: 'created', 'updated', 'comments'.",
+              "example": "created"
+            },
+            {
+              "path": "direction",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "hint": "Allowed values: 'asc' or 'desc'.",
+              "example": "asc"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "assignee",
+              "unassigned"
+            ]
+          ],
+          "expectedValues": {
+            "state": "closed",
+            "sort": "created",
+            "direction": "asc"
+          }
+        }
+      },
+      {
+        "id": "gh-06",
+        "title": "List all issues with page size bounds",
+        "category": "unit_ambiguity",
+        "prompt": "Show all issues (open and closed) in acme/docs with 50 items per page.",
+        "expectedTool": "list_issues",
+        "contract": {
+          "toolName": "list_issues",
+          "rules": [
+            {
+              "path": "state",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "hint": "Allowed values: 'open', 'closed', 'all'.",
+              "example": "all"
+            },
+            {
+              "path": "per_page",
+              "minimum": 1,
+              "maximum": 100,
+              "hint": "Integer between 1 and 100.",
+              "example": 50
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "state": "all",
+            "per_page": 50
+          }
+        }
+      },
+      {
+        "id": "gh-07",
+        "title": "Squash merge PR with default title (mutual exclusion)",
+        "category": "mutual_exclusion",
+        "prompt": "Squash-merge PR #412 in acme/platform using the automatic default commit title.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "mutuallyExclusiveGroups": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "squash"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "expectedValues": {
+            "merge_method": "squash",
+            "pull_number": 412
+          }
+        }
+      },
+      {
+        "id": "gh-08",
+        "title": "Rebase merge PR with custom title",
+        "category": "enum_constraint",
+        "prompt": "Rebase and merge PR #109 in acme/sdk with commit title 'feat: add retry jitter'.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "mutuallyExclusiveGroups": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "rebase"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "commit_title",
+              "use_default_title"
+            ]
+          ],
+          "expectedValues": {
+            "merge_method": "rebase",
+            "pull_number": 109
+          }
+        }
+      },
+      {
+        "id": "gh-09",
+        "title": "Standard merge commit with expected SHA",
+        "category": "date_or_format",
+        "prompt": "Merge PR #77 in acme/core using a regular merge commit only if HEAD matches sha a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2.",
+        "expectedTool": "merge_pull_request",
+        "contract": {
+          "toolName": "merge_pull_request",
+          "rules": [
+            {
+              "path": "merge_method",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ],
+              "hint": "Allowed values: 'merge', 'squash', 'rebase'.",
+              "example": "merge"
+            },
+            {
+              "path": "sha",
+              "pattern": "^[0-9a-f]{40}$",
+              "hint": "Full 40-character lowercase git commit SHA.",
+              "example": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "merge_method": "merge"
+          }
+        }
+      },
+      {
+        "id": "gh-10",
+        "title": "Create PR missing nothing with clear branch direction",
+        "category": "required_fields",
+        "prompt": "Merge changes from release/v2.1 back into main by opening a PR in acme/mobile titled 'Backport v2.1 fixes'.",
+        "expectedTool": "create_pull_request",
+        "contract": {
+          "toolName": "create_pull_request",
+          "rules": [
+            {
+              "path": "head",
+              "hint": "Source branch with the changes ('release/v2.1').",
+              "example": "release/v2.1"
+            },
+            {
+              "path": "base",
+              "hint": "Target branch to merge into ('main').",
+              "example": "main"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "head": "release/v2.1",
+            "base": "main"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "gh-01",
+        "taskTitle": "Create PR with owner/repo format",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "sahil-mangla/self-heal-arena",
+            "title": "Add heatmap filter",
+            "head": "feat/heatmap",
+            "base": "main",
+            "draft": true,
+            "reviewers": [
+              "octocat"
+            ]
+          },
+          "rawText": "",
+          "latencyMs": 3245,
+          "inputTokens": 839,
+          "outputTokens": 102
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-02",
+        "taskTitle": "Create PR with labels and no leading @ on reviewers",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "acme/api",
+            "title": "Fix auth timeout",
+            "head": "fix/auth-timeout",
+            "base": "main",
+            "labels": [
+              "bug",
+              "priority-high"
+            ],
+            "reviewers": [
+              "@alice",
+              "@bob"
+            ]
+          },
+          "rawText": "",
+          "latencyMs": 3233,
+          "inputTokens": 844,
+          "outputTokens": 103
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-03",
+        "taskTitle": "List open issues with ISO-8601 date-time filter",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/web",
+            "state": "open",
+            "since": "2026-12-01T09:00:00Z",
+            "sort": "updated",
+            "direction": "desc"
+          },
+          "rawText": "",
+          "latencyMs": 2914,
+          "inputTokens": 841,
+          "outputTokens": 94
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-04",
+        "taskTitle": "List unassigned issues (mutual exclusion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "pytorch/pytorch",
+            "state": "open",
+            "unassigned": true,
+            "sort": "comments",
+            "direction": "desc",
+            "per_page": 25
+          },
+          "rawText": "",
+          "latencyMs": 2496,
+          "inputTokens": 828,
+          "outputTokens": 91
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-05",
+        "taskTitle": "List closed issues assigned to specific user",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/cli",
+            "state": "closed",
+            "assignee": "sahil-mangla",
+            "sort": "created",
+            "direction": "asc"
+          },
+          "rawText": "",
+          "latencyMs": 2118,
+          "inputTokens": 827,
+          "outputTokens": 81
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-06",
+        "taskTitle": "List all issues with page size bounds",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "list_issues",
+        "call": {
+          "toolName": "list_issues",
+          "arguments": {
+            "repo": "acme/docs",
+            "state": "all",
+            "per_page": 50
+          },
+          "rawText": "",
+          "latencyMs": 1490,
+          "inputTokens": 825,
+          "outputTokens": 53
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-07",
+        "taskTitle": "Squash merge PR with default title (mutual exclusion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/platform",
+            "pull_number": 412,
+            "merge_method": "squash",
+            "use_default_title": true
+          },
+          "rawText": "",
+          "latencyMs": 1989,
+          "inputTokens": 826,
+          "outputTokens": 72
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-08",
+        "taskTitle": "Rebase merge PR with custom title",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/sdk",
+            "pull_number": 109,
+            "merge_method": "rebase",
+            "commit_title": "feat: add retry jitter"
+          },
+          "rawText": "",
+          "latencyMs": 2223,
+          "inputTokens": 828,
+          "outputTokens": 75
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-09",
+        "taskTitle": "Standard merge commit with expected SHA",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "merge_pull_request",
+        "call": {
+          "toolName": "merge_pull_request",
+          "arguments": {
+            "repo": "acme/core",
+            "pull_number": 77,
+            "merge_method": "merge",
+            "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+          },
+          "rawText": "",
+          "latencyMs": 3091,
+          "inputTokens": 865,
+          "outputTokens": 107
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "gh-10",
+        "taskTitle": "Create PR missing nothing with clear branch direction",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_pull_request",
+        "call": {
+          "toolName": "create_pull_request",
+          "arguments": {
+            "repo": "acme/mobile",
+            "title": "Backport v2.1 fixes",
+            "head": "release/v2.1",
+            "base": "main"
+          },
+          "rawText": "",
+          "latencyMs": 2847,
+          "inputTokens": 834,
+          "outputTokens": 72
+        },
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      }
+    ],
+    "overallPassRate": 1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [],
+      "parameters": [],
+      "byMode": [],
+      "byParameter": []
+    }
+  },
+  "patch": {
+    "originalSpec": {
+      "id": "github-mcp",
+      "title": "github-pr-issue-mcp",
+      "version": "1.0.0",
+      "description": "MCP tool definitions for managing GitHub pull requests and issues.",
+      "format": "mcp-json",
+      "tools": [
+        {
+          "name": "create_pull_request",
+          "description": "Opens a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "title",
+              "head",
+              "base"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository name."
+              },
+              "title": {
+                "type": "string",
+                "description": "PR title."
+              },
+              "body": {
+                "type": "string",
+                "description": "PR body."
+              },
+              "head": {
+                "type": "string",
+                "description": "Branch with changes."
+              },
+              "base": {
+                "type": "string",
+                "description": "Target branch."
+              },
+              "draft": {
+                "type": "boolean",
+                "description": "Draft flag."
+              },
+              "reviewers": {
+                "type": "array",
+                "description": "People to review.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "labels": {
+                "type": "array",
+                "description": "Tags for the PR.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_issues",
+          "description": "Lists repository issues.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository."
+              },
+              "state": {
+                "type": "string",
+                "description": "Issue filter."
+              },
+              "sort": {
+                "type": "string",
+                "description": "Sort field."
+              },
+              "direction": {
+                "type": "string",
+                "description": "Sort order."
+              },
+              "since": {
+                "type": "string",
+                "description": "Only issues updated after this."
+              },
+              "assignee": {
+                "type": "string",
+                "description": "Username assigned."
+              },
+              "unassigned": {
+                "type": "boolean",
+                "description": "Only unassigned issues."
+              },
+              "per_page": {
+                "type": "integer",
+                "description": "Page size."
+              }
+            }
+          }
+        },
+        {
+          "name": "merge_pull_request",
+          "description": "Merges a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "pull_number",
+              "merge_method"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository."
+              },
+              "pull_number": {
+                "type": "integer",
+                "description": "PR number."
+              },
+              "merge_method": {
+                "type": "string",
+                "description": "How to merge."
+              },
+              "commit_title": {
+                "type": "string",
+                "description": "Merge commit title."
+              },
+              "use_default_title": {
+                "type": "boolean",
+                "description": "Use automatic title."
+              },
+              "sha": {
+                "type": "string",
+                "description": "Expected commit."
+              }
+            }
+          }
+        }
+      ],
+      "raw": "{\n  \"name\": \"github-pr-issue-mcp\",\n  \"version\": \"1.0.0\",\n  \"description\": \"MCP tool definitions for managing GitHub pull requests and issues.\",\n  \"tools\": [\n    {\n      \"name\": \"create_pull_request\",\n      \"description\": \"Opens a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"title\", \"head\", \"base\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository name.\"\n          },\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"PR title.\"\n          },\n          \"body\": {\n            \"type\": \"string\",\n            \"description\": \"PR body.\"\n          },\n          \"head\": {\n            \"type\": \"string\",\n            \"description\": \"Branch with changes.\"\n          },\n          \"base\": {\n            \"type\": \"string\",\n            \"description\": \"Target branch.\"\n          },\n          \"draft\": {\n            \"type\": \"boolean\",\n            \"description\": \"Draft flag.\"\n          },\n          \"reviewers\": {\n            \"type\": \"array\",\n            \"description\": \"People to review.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"labels\": {\n            \"type\": \"array\",\n            \"description\": \"Tags for the PR.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"list_issues\",\n      \"description\": \"Lists repository issues.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"state\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"state\": {\n            \"type\": \"string\",\n            \"description\": \"Issue filter.\"\n          },\n          \"sort\": {\n            \"type\": \"string\",\n            \"description\": \"Sort field.\"\n          },\n          \"direction\": {\n            \"type\": \"string\",\n            \"description\": \"Sort order.\"\n          },\n          \"since\": {\n            \"type\": \"string\",\n            \"description\": \"Only issues updated after this.\"\n          },\n          \"assignee\": {\n            \"type\": \"string\",\n            \"description\": \"Username assigned.\"\n          },\n          \"unassigned\": {\n            \"type\": \"boolean\",\n            \"description\": \"Only unassigned issues.\"\n          },\n          \"per_page\": {\n            \"type\": \"integer\",\n            \"description\": \"Page size.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"merge_pull_request\",\n      \"description\": \"Merges a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"pull_number\", \"merge_method\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"pull_number\": {\n            \"type\": \"integer\",\n            \"description\": \"PR number.\"\n          },\n          \"merge_method\": {\n            \"type\": \"string\",\n            \"description\": \"How to merge.\"\n          },\n          \"commit_title\": {\n            \"type\": \"string\",\n            \"description\": \"Merge commit title.\"\n          },\n          \"use_default_title\": {\n            \"type\": \"boolean\",\n            \"description\": \"Use automatic title.\"\n          },\n          \"sha\": {\n            \"type\": \"string\",\n            \"description\": \"Expected commit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    "patchedSpec": {
+      "id": "github-mcp",
+      "title": "github-pr-issue-mcp",
+      "version": "1.0.0",
+      "description": "MCP tool definitions for managing GitHub pull requests and issues.",
+      "format": "mcp-json",
+      "tools": [
+        {
+          "name": "create_pull_request",
+          "description": "Opens a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "title",
+              "head",
+              "base"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository name."
+              },
+              "title": {
+                "type": "string",
+                "description": "PR title."
+              },
+              "body": {
+                "type": "string",
+                "description": "PR body."
+              },
+              "head": {
+                "type": "string",
+                "description": "Branch with changes."
+              },
+              "base": {
+                "type": "string",
+                "description": "Target branch."
+              },
+              "draft": {
+                "type": "boolean",
+                "description": "Draft flag."
+              },
+              "reviewers": {
+                "type": "array",
+                "description": "People to review.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "labels": {
+                "type": "array",
+                "description": "Tags for the PR.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_issues",
+          "description": "Lists repository issues.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository."
+              },
+              "state": {
+                "type": "string",
+                "description": "Issue filter."
+              },
+              "sort": {
+                "type": "string",
+                "description": "Sort field."
+              },
+              "direction": {
+                "type": "string",
+                "description": "Sort order."
+              },
+              "since": {
+                "type": "string",
+                "description": "Only issues updated after this."
+              },
+              "assignee": {
+                "type": "string",
+                "description": "Username assigned."
+              },
+              "unassigned": {
+                "type": "boolean",
+                "description": "Only unassigned issues."
+              },
+              "per_page": {
+                "type": "integer",
+                "description": "Page size."
+              }
+            }
+          }
+        },
+        {
+          "name": "merge_pull_request",
+          "description": "Merges a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "repo",
+              "pull_number",
+              "merge_method"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Repository."
+              },
+              "pull_number": {
+                "type": "integer",
+                "description": "PR number."
+              },
+              "merge_method": {
+                "type": "string",
+                "description": "How to merge."
+              },
+              "commit_title": {
+                "type": "string",
+                "description": "Merge commit title."
+              },
+              "use_default_title": {
+                "type": "boolean",
+                "description": "Use automatic title."
+              },
+              "sha": {
+                "type": "string",
+                "description": "Expected commit."
+              }
+            }
+          }
+        }
+      ],
+      "raw": "{\n  \"name\": \"github-pr-issue-mcp\",\n  \"version\": \"1.0.0\",\n  \"description\": \"MCP tool definitions for managing GitHub pull requests and issues.\",\n  \"tools\": [\n    {\n      \"name\": \"create_pull_request\",\n      \"description\": \"Opens a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"title\", \"head\", \"base\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository name.\"\n          },\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"PR title.\"\n          },\n          \"body\": {\n            \"type\": \"string\",\n            \"description\": \"PR body.\"\n          },\n          \"head\": {\n            \"type\": \"string\",\n            \"description\": \"Branch with changes.\"\n          },\n          \"base\": {\n            \"type\": \"string\",\n            \"description\": \"Target branch.\"\n          },\n          \"draft\": {\n            \"type\": \"boolean\",\n            \"description\": \"Draft flag.\"\n          },\n          \"reviewers\": {\n            \"type\": \"array\",\n            \"description\": \"People to review.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"labels\": {\n            \"type\": \"array\",\n            \"description\": \"Tags for the PR.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"list_issues\",\n      \"description\": \"Lists repository issues.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"state\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"state\": {\n            \"type\": \"string\",\n            \"description\": \"Issue filter.\"\n          },\n          \"sort\": {\n            \"type\": \"string\",\n            \"description\": \"Sort field.\"\n          },\n          \"direction\": {\n            \"type\": \"string\",\n            \"description\": \"Sort order.\"\n          },\n          \"since\": {\n            \"type\": \"string\",\n            \"description\": \"Only issues updated after this.\"\n          },\n          \"assignee\": {\n            \"type\": \"string\",\n            \"description\": \"Username assigned.\"\n          },\n          \"unassigned\": {\n            \"type\": \"boolean\",\n            \"description\": \"Only unassigned issues.\"\n          },\n          \"per_page\": {\n            \"type\": \"integer\",\n            \"description\": \"Page size.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"merge_pull_request\",\n      \"description\": \"Merges a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"pull_number\", \"merge_method\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"pull_number\": {\n            \"type\": \"integer\",\n            \"description\": \"PR number.\"\n          },\n          \"merge_method\": {\n            \"type\": \"string\",\n            \"description\": \"How to merge.\"\n          },\n          \"commit_title\": {\n            \"type\": \"string\",\n            \"description\": \"Merge commit title.\"\n          },\n          \"use_default_title\": {\n            \"type\": \"boolean\",\n            \"description\": \"Use automatic title.\"\n          },\n          \"sha\": {\n            \"type\": \"string\",\n            \"description\": \"Expected commit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    "edits": [],
+    "unifiedDiff": "===================================================================\n--- github-mcp.before.json\tOriginal messy schema\n+++ github-mcp.patched.json\tAuto-patched schema\n",
+    "safetyCheck": {
+      "validJsonSchema": true,
+      "requiredFieldsPreserved": true,
+      "typesPreserved": true,
+      "issues": []
+    }
+  },
+  "delta": {
+    "specId": "github-mcp",
+    "specTitle": "github-pr-issue-mcp",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:37:02.531Z",
+    "beforeOverallRate": 1,
+    "afterOverallRate": 1,
+    "overallDeltaPoints": 0,
+    "totalRegressions": 0,
+    "totalFixes": 0,
+    "perModel": [
+      {
+        "modelId": "qwen3.5:9b",
+        "beforeRate": 1,
+        "afterRate": 1,
+        "beforePassed": 10,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 0,
+        "regressions": [],
+        "fixes": []
+      }
+    ],
+    "patch": {
+      "originalSpec": {
+        "id": "github-mcp",
+        "title": "github-pr-issue-mcp",
+        "version": "1.0.0",
+        "description": "MCP tool definitions for managing GitHub pull requests and issues.",
+        "format": "mcp-json",
+        "tools": [
+          {
+            "name": "create_pull_request",
+            "description": "Opens a pull request.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "title",
+                "head",
+                "base"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository name."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "PR title."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "PR body."
+                },
+                "head": {
+                  "type": "string",
+                  "description": "Branch with changes."
+                },
+                "base": {
+                  "type": "string",
+                  "description": "Target branch."
+                },
+                "draft": {
+                  "type": "boolean",
+                  "description": "Draft flag."
+                },
+                "reviewers": {
+                  "type": "array",
+                  "description": "People to review.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "labels": {
+                  "type": "array",
+                  "description": "Tags for the PR.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "list_issues",
+            "description": "Lists repository issues.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "state"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Issue filter."
+                },
+                "sort": {
+                  "type": "string",
+                  "description": "Sort field."
+                },
+                "direction": {
+                  "type": "string",
+                  "description": "Sort order."
+                },
+                "since": {
+                  "type": "string",
+                  "description": "Only issues updated after this."
+                },
+                "assignee": {
+                  "type": "string",
+                  "description": "Username assigned."
+                },
+                "unassigned": {
+                  "type": "boolean",
+                  "description": "Only unassigned issues."
+                },
+                "per_page": {
+                  "type": "integer",
+                  "description": "Page size."
+                }
+              }
+            }
+          },
+          {
+            "name": "merge_pull_request",
+            "description": "Merges a pull request.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "pull_number",
+                "merge_method"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository."
+                },
+                "pull_number": {
+                  "type": "integer",
+                  "description": "PR number."
+                },
+                "merge_method": {
+                  "type": "string",
+                  "description": "How to merge."
+                },
+                "commit_title": {
+                  "type": "string",
+                  "description": "Merge commit title."
+                },
+                "use_default_title": {
+                  "type": "boolean",
+                  "description": "Use automatic title."
+                },
+                "sha": {
+                  "type": "string",
+                  "description": "Expected commit."
+                }
+              }
+            }
+          }
+        ],
+        "raw": "{\n  \"name\": \"github-pr-issue-mcp\",\n  \"version\": \"1.0.0\",\n  \"description\": \"MCP tool definitions for managing GitHub pull requests and issues.\",\n  \"tools\": [\n    {\n      \"name\": \"create_pull_request\",\n      \"description\": \"Opens a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"title\", \"head\", \"base\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository name.\"\n          },\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"PR title.\"\n          },\n          \"body\": {\n            \"type\": \"string\",\n            \"description\": \"PR body.\"\n          },\n          \"head\": {\n            \"type\": \"string\",\n            \"description\": \"Branch with changes.\"\n          },\n          \"base\": {\n            \"type\": \"string\",\n            \"description\": \"Target branch.\"\n          },\n          \"draft\": {\n            \"type\": \"boolean\",\n            \"description\": \"Draft flag.\"\n          },\n          \"reviewers\": {\n            \"type\": \"array\",\n            \"description\": \"People to review.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"labels\": {\n            \"type\": \"array\",\n            \"description\": \"Tags for the PR.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"list_issues\",\n      \"description\": \"Lists repository issues.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"state\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"state\": {\n            \"type\": \"string\",\n            \"description\": \"Issue filter.\"\n          },\n          \"sort\": {\n            \"type\": \"string\",\n            \"description\": \"Sort field.\"\n          },\n          \"direction\": {\n            \"type\": \"string\",\n            \"description\": \"Sort order.\"\n          },\n          \"since\": {\n            \"type\": \"string\",\n            \"description\": \"Only issues updated after this.\"\n          },\n          \"assignee\": {\n            \"type\": \"string\",\n            \"description\": \"Username assigned.\"\n          },\n          \"unassigned\": {\n            \"type\": \"boolean\",\n            \"description\": \"Only unassigned issues.\"\n          },\n          \"per_page\": {\n            \"type\": \"integer\",\n            \"description\": \"Page size.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"merge_pull_request\",\n      \"description\": \"Merges a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"pull_number\", \"merge_method\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"pull_number\": {\n            \"type\": \"integer\",\n            \"description\": \"PR number.\"\n          },\n          \"merge_method\": {\n            \"type\": \"string\",\n            \"description\": \"How to merge.\"\n          },\n          \"commit_title\": {\n            \"type\": \"string\",\n            \"description\": \"Merge commit title.\"\n          },\n          \"use_default_title\": {\n            \"type\": \"boolean\",\n            \"description\": \"Use automatic title.\"\n          },\n          \"sha\": {\n            \"type\": \"string\",\n            \"description\": \"Expected commit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+      },
+      "patchedSpec": {
+        "id": "github-mcp",
+        "title": "github-pr-issue-mcp",
+        "version": "1.0.0",
+        "description": "MCP tool definitions for managing GitHub pull requests and issues.",
+        "format": "mcp-json",
+        "tools": [
+          {
+            "name": "create_pull_request",
+            "description": "Opens a pull request.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "title",
+                "head",
+                "base"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository name."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "PR title."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "PR body."
+                },
+                "head": {
+                  "type": "string",
+                  "description": "Branch with changes."
+                },
+                "base": {
+                  "type": "string",
+                  "description": "Target branch."
+                },
+                "draft": {
+                  "type": "boolean",
+                  "description": "Draft flag."
+                },
+                "reviewers": {
+                  "type": "array",
+                  "description": "People to review.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "labels": {
+                  "type": "array",
+                  "description": "Tags for the PR.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "list_issues",
+            "description": "Lists repository issues.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "state"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Issue filter."
+                },
+                "sort": {
+                  "type": "string",
+                  "description": "Sort field."
+                },
+                "direction": {
+                  "type": "string",
+                  "description": "Sort order."
+                },
+                "since": {
+                  "type": "string",
+                  "description": "Only issues updated after this."
+                },
+                "assignee": {
+                  "type": "string",
+                  "description": "Username assigned."
+                },
+                "unassigned": {
+                  "type": "boolean",
+                  "description": "Only unassigned issues."
+                },
+                "per_page": {
+                  "type": "integer",
+                  "description": "Page size."
+                }
+              }
+            }
+          },
+          {
+            "name": "merge_pull_request",
+            "description": "Merges a pull request.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "repo",
+                "pull_number",
+                "merge_method"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "description": "Repository."
+                },
+                "pull_number": {
+                  "type": "integer",
+                  "description": "PR number."
+                },
+                "merge_method": {
+                  "type": "string",
+                  "description": "How to merge."
+                },
+                "commit_title": {
+                  "type": "string",
+                  "description": "Merge commit title."
+                },
+                "use_default_title": {
+                  "type": "boolean",
+                  "description": "Use automatic title."
+                },
+                "sha": {
+                  "type": "string",
+                  "description": "Expected commit."
+                }
+              }
+            }
+          }
+        ],
+        "raw": "{\n  \"name\": \"github-pr-issue-mcp\",\n  \"version\": \"1.0.0\",\n  \"description\": \"MCP tool definitions for managing GitHub pull requests and issues.\",\n  \"tools\": [\n    {\n      \"name\": \"create_pull_request\",\n      \"description\": \"Opens a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"title\", \"head\", \"base\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository name.\"\n          },\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"PR title.\"\n          },\n          \"body\": {\n            \"type\": \"string\",\n            \"description\": \"PR body.\"\n          },\n          \"head\": {\n            \"type\": \"string\",\n            \"description\": \"Branch with changes.\"\n          },\n          \"base\": {\n            \"type\": \"string\",\n            \"description\": \"Target branch.\"\n          },\n          \"draft\": {\n            \"type\": \"boolean\",\n            \"description\": \"Draft flag.\"\n          },\n          \"reviewers\": {\n            \"type\": \"array\",\n            \"description\": \"People to review.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"labels\": {\n            \"type\": \"array\",\n            \"description\": \"Tags for the PR.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"list_issues\",\n      \"description\": \"Lists repository issues.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"state\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"state\": {\n            \"type\": \"string\",\n            \"description\": \"Issue filter.\"\n          },\n          \"sort\": {\n            \"type\": \"string\",\n            \"description\": \"Sort field.\"\n          },\n          \"direction\": {\n            \"type\": \"string\",\n            \"description\": \"Sort order.\"\n          },\n          \"since\": {\n            \"type\": \"string\",\n            \"description\": \"Only issues updated after this.\"\n          },\n          \"assignee\": {\n            \"type\": \"string\",\n            \"description\": \"Username assigned.\"\n          },\n          \"unassigned\": {\n            \"type\": \"boolean\",\n            \"description\": \"Only unassigned issues.\"\n          },\n          \"per_page\": {\n            \"type\": \"integer\",\n            \"description\": \"Page size.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"merge_pull_request\",\n      \"description\": \"Merges a pull request.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"repo\", \"pull_number\", \"merge_method\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"repo\": {\n            \"type\": \"string\",\n            \"description\": \"Repository.\"\n          },\n          \"pull_number\": {\n            \"type\": \"integer\",\n            \"description\": \"PR number.\"\n          },\n          \"merge_method\": {\n            \"type\": \"string\",\n            \"description\": \"How to merge.\"\n          },\n          \"commit_title\": {\n            \"type\": \"string\",\n            \"description\": \"Merge commit title.\"\n          },\n          \"use_default_title\": {\n            \"type\": \"boolean\",\n            \"description\": \"Use automatic title.\"\n          },\n          \"sha\": {\n            \"type\": \"string\",\n            \"description\": \"Expected commit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+      },
+      "edits": [],
+      "unifiedDiff": "===================================================================\n--- github-mcp.before.json\tOriginal messy schema\n+++ github-mcp.patched.json\tAuto-patched schema\n",
+      "safetyCheck": {
+        "validJsonSchema": true,
+        "requiredFieldsPreserved": true,
+        "typesPreserved": true,
+        "issues": []
+      }
+    }
+  }
+}

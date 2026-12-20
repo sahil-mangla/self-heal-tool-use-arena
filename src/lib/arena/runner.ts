@@ -1,0 +1,403 @@
+import { buildHeatmap, computePassRates } from "./classifier";
+import { validateToolCall } from "./validator";
+import type {
+  ArenaRun,
+  LLMProvider,
+  ModelConfig,
+  NormalizedTool,
+  NormalizedToolSpec,
+  TestTask,
+  ToolCallEmitted,
+  TraceResult,
+} from "./types";
+
+export interface ProviderCredentials {
+  openrouter?: string;
+  openai?: string;
+  anthropic?: string;
+  gemini?: string;
+  ollamaBaseUrl?: string;
+}
+
+export const DEFAULT_MODELS: ModelConfig[] = [
+  {
+    id: "gpt-4o-mini",
+    label: "GPT-4o mini",
+    provider: "openrouter",
+    model: "openai/gpt-4o-mini",
+  },
+  {
+    id: "claude-3.5-haiku",
+    label: "Claude 3.5 Haiku",
+    provider: "openrouter",
+    model: "anthropic/claude-3.5-haiku",
+  },
+  {
+    id: "gemini-2.0-flash",
+    label: "Gemini 2.0 Flash",
+    provider: "openrouter",
+    model: "google/gemini-2.0-flash-001",
+  },
+];
+
+function resolveApiKey(provider: LLMProvider, creds: ProviderCredentials): string | undefined {
+  switch (provider) {
+    case "openrouter":
+      return creds.openrouter;
+    case "openai":
+      return creds.openai;
+    case "anthropic":
+      return creds.anthropic;
+    case "gemini":
+      return creds.gemini;
+    case "ollama":
+      return "local";
+  }
+}
+
+async function callOpenAiCompatible(
+  endpoint: string,
+  apiKey: string,
+  model: string,
+  tools: NormalizedTool[],
+  prompt: string,
+  extraHeaders: Record<string, string> = {},
+): Promise<ToolCallEmitted | null> {
+  const start = Date.now();
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      ...extraHeaders,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a precise API tool-calling assistant. Call the single most appropriate tool using strictly the provided schema.",
+        },
+        { role: "user", content: prompt },
+      ],
+      tools: tools.map((t) => ({
+        type: "function",
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.inputSchema,
+        },
+      })),
+      tool_choice: "auto",
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`HTTP ${res.status}: ${body.slice(0, 240)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: {
+      message?: {
+        content?: string;
+        tool_calls?: { function?: { name?: string; arguments?: string } }[];
+      };
+    }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+
+  const msg = data.choices?.[0]?.message;
+  const tc = msg?.tool_calls?.[0]?.function;
+  if (!tc?.name) return null;
+
+  let args: Record<string, unknown> = {};
+  try {
+    args = tc.arguments ? (JSON.parse(tc.arguments) as Record<string, unknown>) : {};
+  } catch {
+    args = {};
+  }
+
+  return {
+    toolName: tc.name,
+    arguments: args,
+    rawText: msg?.content ?? undefined,
+    latencyMs: Date.now() - start,
+    inputTokens: data.usage?.prompt_tokens,
+    outputTokens: data.usage?.completion_tokens,
+  };
+}
+
+async function callAnthropic(
+  apiKey: string,
+  model: string,
+  tools: NormalizedTool[],
+  prompt: string,
+): Promise<ToolCallEmitted | null> {
+  const start = Date.now();
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 1024,
+      temperature: 0,
+      system:
+        "You are a precise API tool-calling assistant. Call the single most appropriate tool using strictly the provided schema.",
+      messages: [{ role: "user", content: prompt }],
+      tools: tools.map((t) => ({
+        name: t.name,
+        description: t.description,
+        input_schema: t.inputSchema,
+      })),
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Anthropic HTTP ${res.status}: ${body.slice(0, 240)}`);
+  }
+
+  const data = (await res.json()) as {
+    content?: { type: string; name?: string; input?: Record<string, unknown>; text?: string }[];
+    usage?: { input_tokens?: number; output_tokens?: number };
+  };
+
+  const toolUse = data.content?.find((c) => c.type === "tool_use");
+  if (!toolUse?.name) return null;
+
+  return {
+    toolName: toolUse.name,
+    arguments: toolUse.input ?? {},
+    latencyMs: Date.now() - start,
+    inputTokens: data.usage?.input_tokens,
+    outputTokens: data.usage?.output_tokens,
+  };
+}
+
+async function callGemini(
+  apiKey: string,
+  model: string,
+  tools: NormalizedTool[],
+  prompt: string,
+): Promise<ToolCallEmitted | null> {
+  const start = Date.now();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      tools: [
+        {
+          functionDeclarations: tools.map((t) => ({
+            name: t.name,
+            description: t.description,
+            parameters: t.inputSchema,
+          })),
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Gemini HTTP ${res.status}: ${body.slice(0, 240)}`);
+  }
+
+  const data = (await res.json()) as {
+    candidates?: {
+      content?: {
+        parts?: { functionCall?: { name?: string; args?: Record<string, unknown> } }[];
+      };
+    }[];
+  };
+
+  const fnCall = data.candidates?.[0]?.content?.parts?.find((p) => p.functionCall)?.functionCall;
+  if (!fnCall?.name) return null;
+
+  return {
+    toolName: fnCall.name,
+    arguments: fnCall.args ?? {},
+    latencyMs: Date.now() - start,
+  };
+}
+
+async function callOllama(
+  baseUrl: string,
+  model: string,
+  tools: NormalizedTool[],
+  prompt: string,
+): Promise<ToolCallEmitted | null> {
+  const start = Date.now();
+  const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/chat`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      stream: false,
+      think: false,
+      options: { temperature: 0 },
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a precise API tool-calling assistant. Call the single most appropriate tool using strictly the provided schema.",
+        },
+        { role: "user", content: prompt },
+      ],
+      tools: tools.map((t) => ({
+        type: "function",
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.inputSchema,
+        },
+      })),
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Ollama HTTP ${res.status}: ${body.slice(0, 240)}`);
+  }
+
+  const data = (await res.json()) as {
+    message?: {
+      content?: string;
+      tool_calls?: {
+        function?: {
+          name?: string;
+          arguments?: Record<string, unknown> | string;
+        };
+      }[];
+    };
+    prompt_eval_count?: number;
+    eval_count?: number;
+  };
+
+  const tc = data.message?.tool_calls?.[0]?.function;
+  if (!tc?.name) return null;
+
+  let args: Record<string, unknown> = {};
+  if (typeof tc.arguments === "string") {
+    try {
+      args = JSON.parse(tc.arguments) as Record<string, unknown>;
+    } catch {
+      args = {};
+    }
+  } else if (tc.arguments && typeof tc.arguments === "object") {
+    args = tc.arguments;
+  }
+
+  return {
+    toolName: tc.name,
+    arguments: args,
+    rawText: data.message?.content ?? undefined,
+    latencyMs: Date.now() - start,
+    inputTokens: data.prompt_eval_count,
+    outputTokens: data.eval_count,
+  };
+}
+
+export async function invokeModelForToolCall(
+  modelConfig: ModelConfig,
+  creds: ProviderCredentials,
+  tools: NormalizedTool[],
+  prompt: string,
+): Promise<ToolCallEmitted | null> {
+  if (modelConfig.provider === "ollama") {
+    return callOllama(
+      creds.ollamaBaseUrl ?? "http://127.0.0.1:11434",
+      modelConfig.model,
+      tools,
+      prompt,
+    );
+  }
+
+  const apiKey = resolveApiKey(modelConfig.provider, creds);
+  if (!apiKey) {
+    throw new Error(`Missing API key for provider '${modelConfig.provider}'.`);
+  }
+
+  switch (modelConfig.provider) {
+    case "openrouter":
+      return callOpenAiCompatible(
+        "https://openrouter.ai/api/v1/chat/completions",
+        apiKey,
+        modelConfig.model,
+        tools,
+        prompt,
+        { "HTTP-Referer": "https://self-heal-tool-use-arena.vercel.app" },
+      );
+    case "openai":
+      return callOpenAiCompatible(
+        "https://api.openai.com/v1/chat/completions",
+        apiKey,
+        modelConfig.model,
+        tools,
+        prompt,
+      );
+    case "anthropic":
+      return callAnthropic(apiKey, modelConfig.model, tools, prompt);
+    case "gemini":
+      return callGemini(apiKey, modelConfig.model, tools, prompt);
+  }
+}
+
+export interface RunArenaOptions {
+  spec: NormalizedToolSpec;
+  tasks: TestTask[];
+  models: ModelConfig[];
+  credentials: ProviderCredentials;
+  phase: "before" | "after";
+  onTrace?: (trace: TraceResult) => void;
+}
+
+export async function runLiveArenaPhase(opts: RunArenaOptions): Promise<ArenaRun> {
+  const { spec, tasks, models, credentials, phase, onTrace } = opts;
+  const traces: TraceResult[] = [];
+
+  for (const task of tasks) {
+    const rowResults = await Promise.all(
+      models.map(async (m) => {
+        try {
+          const call = await invokeModelForToolCall(m, credentials, spec.tools, task.prompt);
+          return validateToolCall(task, m.id, spec.tools, call);
+        } catch (err) {
+          return validateToolCall(task, m.id, spec.tools, null, (err as Error).message);
+        }
+      }),
+    );
+
+    for (const r of rowResults) {
+      traces.push(r);
+      onTrace?.(r);
+    }
+  }
+
+  const modelIds = models.map((m) => m.id);
+  const { passRates, overallPassRate } = computePassRates(modelIds, traces);
+  const heatmap = buildHeatmap(modelIds, traces);
+
+  return {
+    specId: spec.id,
+    specTitle: spec.title,
+    phase,
+    mode: "live",
+    recordedAt: new Date().toISOString(),
+    models,
+    tasks,
+    traces,
+    passRates,
+    overallPassRate,
+    heatmap,
+  };
+}

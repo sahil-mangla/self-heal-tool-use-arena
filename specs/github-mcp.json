@@ -1,0 +1,134 @@
+{
+  "name": "github-pr-issue-mcp",
+  "version": "1.0.0",
+  "description": "MCP tool definitions for managing GitHub pull requests and issues.",
+  "tools": [
+    {
+      "name": "create_pull_request",
+      "description": "Opens a pull request.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["repo", "title", "head", "base"],
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository name."
+          },
+          "title": {
+            "type": "string",
+            "description": "PR title."
+          },
+          "body": {
+            "type": "string",
+            "description": "PR body."
+          },
+          "head": {
+            "type": "string",
+            "description": "Branch with changes."
+          },
+          "base": {
+            "type": "string",
+            "description": "Target branch."
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Draft flag."
+          },
+          "reviewers": {
+            "type": "array",
+            "description": "People to review.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "labels": {
+            "type": "array",
+            "description": "Tags for the PR.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "list_issues",
+      "description": "Lists repository issues.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["repo", "state"],
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository."
+          },
+          "state": {
+            "type": "string",
+            "description": "Issue filter."
+          },
+          "sort": {
+            "type": "string",
+            "description": "Sort field."
+          },
+          "direction": {
+            "type": "string",
+            "description": "Sort order."
+          },
+          "since": {
+            "type": "string",
+            "description": "Only issues updated after this."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Username assigned."
+          },
+          "unassigned": {
+            "type": "boolean",
+            "description": "Only unassigned issues."
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "Page size."
+          }
+        }
+      }
+    },
+    {
+      "name": "merge_pull_request",
+      "description": "Merges a pull request.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["repo", "pull_number", "merge_method"],
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository."
+          },
+          "pull_number": {
+            "type": "integer",
+            "description": "PR number."
+          },
+          "merge_method": {
+            "type": "string",
+            "description": "How to merge."
+          },
+          "commit_title": {
+            "type": "string",
+            "description": "Merge commit title."
+          },
+          "use_default_title": {
+            "type": "boolean",
+            "description": "Use automatic title."
+          },
+          "sha": {
+            "type": "string",
+            "description": "Expected commit."
+          }
+        }
+      }
+    }
+  ]
+}

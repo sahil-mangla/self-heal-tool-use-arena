@@ -1,0 +1,2347 @@
+{
+  "specId": "calendar-booking",
+  "specTitle": "calendar-booking-tools",
+  "mode": "replay",
+  "provider": "ollama",
+  "recordedAt": "2026-12-20T12:38:58.812Z",
+  "models": [
+    {
+      "id": "qwen3.5:9b",
+      "label": "Ollama · qwen3.5:9b",
+      "provider": "ollama",
+      "model": "qwen3.5:9b"
+    }
+  ],
+  "before": {
+    "specId": "calendar-booking",
+    "specTitle": "calendar-booking-tools",
+    "phase": "before",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:38:10.581Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "cal-01",
+        "title": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "category": "date_or_format",
+        "prompt": "Schedule 'Q1 Architecture Review' on January 26, 2027 at 10:00 AM UTC for 1 hour with alice@acme.dev and bob@acme.dev (optional) over Google Meet.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 / ISO-8601 timestamp with timezone offset, e.g. '2027-01-26T10:00:00Z'.",
+              "example": "2027-01-26T10:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Meeting length in integer minutes (e.g., 60 for 1 hour).",
+              "unit": "minutes",
+              "example": 60
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "google_meet"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 60,
+            "conference_type": "google_meet"
+          }
+        }
+      },
+      {
+        "id": "cal-02",
+        "title": "Schedule in-person meeting (room_id vs virtual_link)",
+        "category": "mutual_exclusion",
+        "prompt": "Book a 30-minute 'Sprint Standup' starting 2027-01-27T09:30:00Z in physical room 'conf-b-302' with sahil@acme.dev. Do not include a virtual link.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "mutuallyExclusiveGroups": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-27T09:30:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Use 'none' for in-person-only meetings.",
+              "example": "none"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "expectedValues": {
+            "duration_minutes": 30,
+            "room_id": "conf-b-302"
+          }
+        }
+      },
+      {
+        "id": "cal-03",
+        "title": "Schedule recurring weekly meeting with enum",
+        "category": "enum_constraint",
+        "prompt": "Set up a recurring weekly 45-minute 'Founder Sync' starting 2027-02-02T16:00:00Z on Zoom with founder@composal.ai.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-02T16:00:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "zoom"
+            },
+            {
+              "path": "recurrence",
+              "enum": [
+                "none",
+                "daily",
+                "weekly",
+                "biweekly",
+                "monthly"
+              ],
+              "hint": "Allowed values: 'none', 'daily', 'weekly', 'biweekly', 'monthly'.",
+              "example": "weekly"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "recurrence": "weekly",
+            "conference_type": "zoom",
+            "duration_minutes": 45
+          }
+        }
+      },
+      {
+        "id": "cal-04",
+        "title": "Schedule online meeting with valid virtual_link URI",
+        "category": "date_or_format",
+        "prompt": "Book a 20-minute 'Demo Prep' on 2027-01-25T14:00:00Z using virtual link https://meet.google.com/abc-defg-hij with ops@acme.dev.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "mutuallyExclusiveGroups": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-25T14:00:00Z"
+            },
+            {
+              "path": "virtual_link",
+              "format": "uri",
+              "hint": "Full https:// URL. Mutually exclusive with 'room_id'.",
+              "example": "https://meet.google.com/abc-defg-hij"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "expectedValues": {
+            "duration_minutes": 20
+          }
+        }
+      },
+      {
+        "id": "cal-05",
+        "title": "Reschedule event notifying all attendees",
+        "category": "enum_constraint",
+        "prompt": "Move event 'evt_5521' to 2027-01-28T11:30:00Z for 45 minutes and send email notifications to all attendees.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-28T11:30:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "all"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "all",
+            "new_duration_minutes": 45
+          }
+        }
+      },
+      {
+        "id": "cal-06",
+        "title": "Reschedule event silently",
+        "category": "enum_constraint",
+        "prompt": "Shift event 'evt_8840' to 2027-01-29T15:00:00Z without notifying anyone.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-29T15:00:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "none"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "none"
+          }
+        }
+      },
+      {
+        "id": "cal-07",
+        "title": "Reschedule event notifying external guests only",
+        "category": "enum_constraint",
+        "prompt": "Reschedule 'evt_3012' to 2027-02-04T18:00:00Z and notify only external attendees with reason 'Conflict with board meeting'.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-04T18:00:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "external_only"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "external_only"
+          }
+        }
+      },
+      {
+        "id": "cal-08",
+        "title": "Find available slots with RFC-3339 window",
+        "category": "date_or_format",
+        "prompt": "Find up to 5 open 30-minute slots during working hours between 2027-01-25T08:00:00Z and 2027-01-27T18:00:00Z for alice@acme.dev and carol@acme.dev.",
+        "expectedTool": "find_available_slots",
+        "contract": {
+          "toolName": "find_available_slots",
+          "rules": [
+            {
+              "path": "window_start",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-25T08:00:00Z"
+            },
+            {
+              "path": "window_end",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-27T18:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Desired slot length in integer minutes.",
+              "unit": "minutes",
+              "example": 30
+            },
+            {
+              "path": "max_results",
+              "minimum": 1,
+              "maximum": 20,
+              "hint": "Maximum number of slots to return (1-20).",
+              "example": 5
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 30,
+            "max_results": 5,
+            "working_hours_only": true
+          }
+        }
+      },
+      {
+        "id": "cal-09",
+        "title": "Find 1.5 hour workshop slot (unit conversion)",
+        "category": "unit_ambiguity",
+        "prompt": "Look for a 1.5-hour slot for dev@acme.dev and pm@acme.dev between 2027-02-01T09:00:00Z and 2027-02-03T17:00:00Z.",
+        "expectedTool": "find_available_slots",
+        "contract": {
+          "toolName": "find_available_slots",
+          "rules": [
+            {
+              "path": "window_start",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-01T09:00:00Z"
+            },
+            {
+              "path": "window_end",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-03T17:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Duration in integer minutes (90 for 1.5 hours).",
+              "unit": "minutes",
+              "example": 90
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 90
+          }
+        }
+      },
+      {
+        "id": "cal-10",
+        "title": "Schedule Microsoft Teams call with explicit attendees",
+        "category": "nested_object",
+        "prompt": "Schedule 'Vendor Onboarding' for 60 minutes on 2027-02-10T13:00:00Z on Microsoft Teams with billing@vendor.io and legal@acme.dev (optional).",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-10T13:00:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "teams"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "conference_type": "teams",
+            "duration_minutes": 60
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "alice@acme.dev"
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "Google Meet"
+          },
+          "rawText": "",
+          "latencyMs": 9212,
+          "inputTokens": 893,
+          "outputTokens": 126
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Google Meet\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Google Meet\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"google_meet\" but received \"Google Meet\".",
+            "expected": "\"google_meet\"",
+            "received": "\"Google Meet\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "attendees": [
+              {
+                "email": "sahil@acme.dev"
+              }
+            ],
+            "room_id": "conf-b-302"
+          },
+          "rawText": "",
+          "latencyMs": 8028,
+          "inputTokens": 903,
+          "outputTokens": 118
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "attendees": [
+              {
+                "email": "founder@composal.ai"
+              }
+            ],
+            "recurrence": "weekly",
+            "conference_type": "Zoom"
+          },
+          "rawText": "",
+          "latencyMs": 3965,
+          "inputTokens": 887,
+          "outputTokens": 123
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Zoom\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Zoom\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"zoom\" but received \"Zoom\".",
+            "expected": "\"zoom\"",
+            "received": "\"Zoom\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "attendees": [
+              {
+                "email": "ops@acme.dev"
+              }
+            ],
+            "virtual_link": "https://meet.google.com/abc-defg-hij"
+          },
+          "rawText": "",
+          "latencyMs": 3970,
+          "inputTokens": 896,
+          "outputTokens": 119
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "email"
+          },
+          "rawText": "",
+          "latencyMs": 2929,
+          "inputTokens": 888,
+          "outputTokens": 92
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"email\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"email\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"all\" but received \"email\".",
+            "expected": "\"all\"",
+            "received": "\"email\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "false"
+          },
+          "rawText": "",
+          "latencyMs": 2503,
+          "inputTokens": 879,
+          "outputTokens": 78
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"false\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"false\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"none\" but received \"false\".",
+            "expected": "\"none\"",
+            "received": "\"false\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external_only",
+            "reason": "Conflict with board meeting"
+          },
+          "rawText": "",
+          "latencyMs": 2963,
+          "inputTokens": 888,
+          "outputTokens": 94
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "max_results": 5,
+            "working_hours_only": true
+          },
+          "rawText": "",
+          "latencyMs": 4781,
+          "inputTokens": 915,
+          "outputTokens": 146
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90
+          },
+          "rawText": "",
+          "latencyMs": 4377,
+          "inputTokens": 909,
+          "outputTokens": 119
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "billing@vendor.io"
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "Microsoft Teams"
+          },
+          "rawText": "",
+          "latencyMs": 4318,
+          "inputTokens": 893,
+          "outputTokens": 124
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Microsoft Teams\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Microsoft Teams\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"teams\" but received \"Microsoft Teams\".",
+            "expected": "\"teams\"",
+            "received": "\"Microsoft Teams\""
+          }
+        ]
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 5,
+        "total": 10,
+        "rate": 0.5
+      }
+    ],
+    "overallPassRate": 0.5,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [
+        "enum_hallucination",
+        "unit_or_value_error"
+      ],
+      "parameters": [
+        "conference_type",
+        "notify_attendees"
+      ],
+      "byMode": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "enum_hallucination",
+          "count": 5,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-05",
+            "cal-06",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "unit_or_value_error",
+          "count": 5,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-05",
+            "cal-06",
+            "cal-10"
+          ]
+        }
+      ],
+      "byParameter": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "conference_type",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "notify_attendees",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-05",
+            "cal-06"
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "specId": "calendar-booking",
+    "specTitle": "calendar-booking-tools",
+    "phase": "after",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:38:58.812Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "cal-01",
+        "title": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "category": "date_or_format",
+        "prompt": "Schedule 'Q1 Architecture Review' on January 26, 2027 at 10:00 AM UTC for 1 hour with alice@acme.dev and bob@acme.dev (optional) over Google Meet.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 / ISO-8601 timestamp with timezone offset, e.g. '2027-01-26T10:00:00Z'.",
+              "example": "2027-01-26T10:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Meeting length in integer minutes (e.g., 60 for 1 hour).",
+              "unit": "minutes",
+              "example": 60
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "google_meet"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 60,
+            "conference_type": "google_meet"
+          }
+        }
+      },
+      {
+        "id": "cal-02",
+        "title": "Schedule in-person meeting (room_id vs virtual_link)",
+        "category": "mutual_exclusion",
+        "prompt": "Book a 30-minute 'Sprint Standup' starting 2027-01-27T09:30:00Z in physical room 'conf-b-302' with sahil@acme.dev. Do not include a virtual link.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "mutuallyExclusiveGroups": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-27T09:30:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Use 'none' for in-person-only meetings.",
+              "example": "none"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "expectedValues": {
+            "duration_minutes": 30,
+            "room_id": "conf-b-302"
+          }
+        }
+      },
+      {
+        "id": "cal-03",
+        "title": "Schedule recurring weekly meeting with enum",
+        "category": "enum_constraint",
+        "prompt": "Set up a recurring weekly 45-minute 'Founder Sync' starting 2027-02-02T16:00:00Z on Zoom with founder@composal.ai.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-02T16:00:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "zoom"
+            },
+            {
+              "path": "recurrence",
+              "enum": [
+                "none",
+                "daily",
+                "weekly",
+                "biweekly",
+                "monthly"
+              ],
+              "hint": "Allowed values: 'none', 'daily', 'weekly', 'biweekly', 'monthly'.",
+              "example": "weekly"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "recurrence": "weekly",
+            "conference_type": "zoom",
+            "duration_minutes": 45
+          }
+        }
+      },
+      {
+        "id": "cal-04",
+        "title": "Schedule online meeting with valid virtual_link URI",
+        "category": "date_or_format",
+        "prompt": "Book a 20-minute 'Demo Prep' on 2027-01-25T14:00:00Z using virtual link https://meet.google.com/abc-defg-hij with ops@acme.dev.",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "mutuallyExclusiveGroups": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-25T14:00:00Z"
+            },
+            {
+              "path": "virtual_link",
+              "format": "uri",
+              "hint": "Full https:// URL. Mutually exclusive with 'room_id'.",
+              "example": "https://meet.google.com/abc-defg-hij"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "room_id",
+              "virtual_link"
+            ]
+          ],
+          "expectedValues": {
+            "duration_minutes": 20
+          }
+        }
+      },
+      {
+        "id": "cal-05",
+        "title": "Reschedule event notifying all attendees",
+        "category": "enum_constraint",
+        "prompt": "Move event 'evt_5521' to 2027-01-28T11:30:00Z for 45 minutes and send email notifications to all attendees.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-28T11:30:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "all"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "all",
+            "new_duration_minutes": 45
+          }
+        }
+      },
+      {
+        "id": "cal-06",
+        "title": "Reschedule event silently",
+        "category": "enum_constraint",
+        "prompt": "Shift event 'evt_8840' to 2027-01-29T15:00:00Z without notifying anyone.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-29T15:00:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "none"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "none"
+          }
+        }
+      },
+      {
+        "id": "cal-07",
+        "title": "Reschedule event notifying external guests only",
+        "category": "enum_constraint",
+        "prompt": "Reschedule 'evt_3012' to 2027-02-04T18:00:00Z and notify only external attendees with reason 'Conflict with board meeting'.",
+        "expectedTool": "reschedule_event",
+        "contract": {
+          "toolName": "reschedule_event",
+          "rules": [
+            {
+              "path": "new_start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-04T18:00:00Z"
+            },
+            {
+              "path": "notify_attendees",
+              "enum": [
+                "all",
+                "external_only",
+                "none"
+              ],
+              "hint": "Allowed values: 'all', 'external_only', 'none'.",
+              "example": "external_only"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "notify_attendees": "external_only"
+          }
+        }
+      },
+      {
+        "id": "cal-08",
+        "title": "Find available slots with RFC-3339 window",
+        "category": "date_or_format",
+        "prompt": "Find up to 5 open 30-minute slots during working hours between 2027-01-25T08:00:00Z and 2027-01-27T18:00:00Z for alice@acme.dev and carol@acme.dev.",
+        "expectedTool": "find_available_slots",
+        "contract": {
+          "toolName": "find_available_slots",
+          "rules": [
+            {
+              "path": "window_start",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-25T08:00:00Z"
+            },
+            {
+              "path": "window_end",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-01-27T18:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Desired slot length in integer minutes.",
+              "unit": "minutes",
+              "example": 30
+            },
+            {
+              "path": "max_results",
+              "minimum": 1,
+              "maximum": 20,
+              "hint": "Maximum number of slots to return (1-20).",
+              "example": 5
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 30,
+            "max_results": 5,
+            "working_hours_only": true
+          }
+        }
+      },
+      {
+        "id": "cal-09",
+        "title": "Find 1.5 hour workshop slot (unit conversion)",
+        "category": "unit_ambiguity",
+        "prompt": "Look for a 1.5-hour slot for dev@acme.dev and pm@acme.dev between 2027-02-01T09:00:00Z and 2027-02-03T17:00:00Z.",
+        "expectedTool": "find_available_slots",
+        "contract": {
+          "toolName": "find_available_slots",
+          "rules": [
+            {
+              "path": "window_start",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-01T09:00:00Z"
+            },
+            {
+              "path": "window_end",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-03T17:00:00Z"
+            },
+            {
+              "path": "duration_minutes",
+              "minimum": 5,
+              "maximum": 480,
+              "hint": "Duration in integer minutes (90 for 1.5 hours).",
+              "unit": "minutes",
+              "example": 90
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "duration_minutes": 90
+          }
+        }
+      },
+      {
+        "id": "cal-10",
+        "title": "Schedule Microsoft Teams call with explicit attendees",
+        "category": "nested_object",
+        "prompt": "Schedule 'Vendor Onboarding' for 60 minutes on 2027-02-10T13:00:00Z on Microsoft Teams with billing@vendor.io and legal@acme.dev (optional).",
+        "expectedTool": "schedule_meeting",
+        "contract": {
+          "toolName": "schedule_meeting",
+          "rules": [
+            {
+              "path": "start_time",
+              "format": "date-time",
+              "hint": "RFC-3339 timestamp with timezone offset.",
+              "example": "2027-02-10T13:00:00Z"
+            },
+            {
+              "path": "conference_type",
+              "enum": [
+                "google_meet",
+                "zoom",
+                "teams",
+                "none"
+              ],
+              "hint": "Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+              "example": "teams"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "conference_type": "teams",
+            "duration_minutes": 60
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "alice@acme.dev"
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "google_meet"
+          },
+          "rawText": "",
+          "latencyMs": 10156,
+          "inputTokens": 955,
+          "outputTokens": 127
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "attendees": [
+              {
+                "email": "sahil@acme.dev"
+              }
+            ],
+            "room_id": "conf-b-302"
+          },
+          "rawText": "",
+          "latencyMs": 8278,
+          "inputTokens": 965,
+          "outputTokens": 118
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "attendees": [
+              {
+                "email": "founder@composal.ai"
+              }
+            ],
+            "conference_type": "zoom",
+            "recurrence": "weekly"
+          },
+          "rawText": "",
+          "latencyMs": 4390,
+          "inputTokens": 949,
+          "outputTokens": 123
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "attendees": [
+              {
+                "email": "ops@acme.dev"
+              }
+            ],
+            "virtual_link": "https://meet.google.com/abc-defg-hij"
+          },
+          "rawText": "",
+          "latencyMs": 3781,
+          "inputTokens": 958,
+          "outputTokens": 119
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "all"
+          },
+          "rawText": "",
+          "latencyMs": 3004,
+          "inputTokens": 950,
+          "outputTokens": 92
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "none"
+          },
+          "rawText": "",
+          "latencyMs": 2791,
+          "inputTokens": 941,
+          "outputTokens": 78
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external_only",
+            "reason": "Conflict with board meeting"
+          },
+          "rawText": "",
+          "latencyMs": 3213,
+          "inputTokens": 950,
+          "outputTokens": 94
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "max_results": 5,
+            "working_hours_only": true
+          },
+          "rawText": "",
+          "latencyMs": 4764,
+          "inputTokens": 977,
+          "outputTokens": 146
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90
+          },
+          "rawText": "",
+          "latencyMs": 3844,
+          "inputTokens": 971,
+          "outputTokens": 119
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "billing@vendor.io"
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "teams"
+          },
+          "rawText": "",
+          "latencyMs": 3919,
+          "inputTokens": 955,
+          "outputTokens": 123
+        },
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      }
+    ],
+    "overallPassRate": 1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [],
+      "parameters": [],
+      "byMode": [],
+      "byParameter": []
+    }
+  },
+  "patch": {
+    "originalSpec": {
+      "id": "calendar-booking",
+      "title": "calendar-booking-tools",
+      "version": "1.0.0",
+      "description": "Tools for scheduling, rescheduling, and finding available calendar slots.",
+      "format": "mcp-json",
+      "tools": [
+        {
+          "name": "schedule_meeting",
+          "description": "Books a meeting.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "title",
+              "start_time",
+              "duration_minutes",
+              "attendees"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Meeting title."
+              },
+              "start_time": {
+                "type": "string",
+                "description": "When the meeting starts."
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "description": "How long it lasts."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "Timezone."
+              },
+              "attendees": {
+                "type": "array",
+                "description": "Who is invited.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "conference_type": {
+                "type": "string",
+                "description": "Video provider."
+              },
+              "room_id": {
+                "type": "string",
+                "description": "Physical room."
+              },
+              "virtual_link": {
+                "type": "string",
+                "description": "Online meeting link."
+              },
+              "recurrence": {
+                "type": "string",
+                "description": "Repeat schedule."
+              }
+            }
+          }
+        },
+        {
+          "name": "reschedule_event",
+          "description": "Moves an existing event.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "new_start_time",
+              "notify_attendees"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "description": "Event identifier."
+              },
+              "new_start_time": {
+                "type": "string",
+                "description": "Updated start."
+              },
+              "new_duration_minutes": {
+                "type": "integer",
+                "description": "Updated length."
+              },
+              "notify_attendees": {
+                "type": "string",
+                "description": "Notification mode."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Optional note."
+              }
+            }
+          }
+        },
+        {
+          "name": "find_available_slots",
+          "description": "Finds open times for a group.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "attendee_emails",
+              "window_start",
+              "window_end",
+              "duration_minutes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attendee_emails": {
+                "type": "array",
+                "description": "Emails to check.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "window_start": {
+                "type": "string",
+                "description": "Start of search range."
+              },
+              "window_end": {
+                "type": "string",
+                "description": "End of search range."
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "description": "Slot length."
+              },
+              "working_hours_only": {
+                "type": "boolean",
+                "description": "Filter by business hours."
+              },
+              "max_results": {
+                "type": "integer",
+                "description": "Result limit."
+              }
+            }
+          }
+        }
+      ],
+      "raw": "{\n  \"name\": \"calendar-booking-tools\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Tools for scheduling, rescheduling, and finding available calendar slots.\",\n  \"tools\": [\n    {\n      \"name\": \"schedule_meeting\",\n      \"description\": \"Books a meeting.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"title\", \"start_time\", \"duration_minutes\", \"attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"Meeting title.\"\n          },\n          \"start_time\": {\n            \"type\": \"string\",\n            \"description\": \"When the meeting starts.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"How long it lasts.\"\n          },\n          \"timezone\": {\n            \"type\": \"string\",\n            \"description\": \"Timezone.\"\n          },\n          \"attendees\": {\n            \"type\": \"array\",\n            \"description\": \"Who is invited.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\"email\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"email\": {\n                  \"type\": \"string\"\n                },\n                \"optional\": {\n                  \"type\": \"boolean\"\n                }\n              }\n            }\n          },\n          \"conference_type\": {\n            \"type\": \"string\",\n            \"description\": \"Video provider.\"\n          },\n          \"room_id\": {\n            \"type\": \"string\",\n            \"description\": \"Physical room.\"\n          },\n          \"virtual_link\": {\n            \"type\": \"string\",\n            \"description\": \"Online meeting link.\"\n          },\n          \"recurrence\": {\n            \"type\": \"string\",\n            \"description\": \"Repeat schedule.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"reschedule_event\",\n      \"description\": \"Moves an existing event.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"event_id\", \"new_start_time\", \"notify_attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"event_id\": {\n            \"type\": \"string\",\n            \"description\": \"Event identifier.\"\n          },\n          \"new_start_time\": {\n            \"type\": \"string\",\n            \"description\": \"Updated start.\"\n          },\n          \"new_duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Updated length.\"\n          },\n          \"notify_attendees\": {\n            \"type\": \"string\",\n            \"description\": \"Notification mode.\"\n          },\n          \"reason\": {\n            \"type\": \"string\",\n            \"description\": \"Optional note.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"find_available_slots\",\n      \"description\": \"Finds open times for a group.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"attendee_emails\", \"window_start\", \"window_end\", \"duration_minutes\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"attendee_emails\": {\n            \"type\": \"array\",\n            \"description\": \"Emails to check.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"window_start\": {\n            \"type\": \"string\",\n            \"description\": \"Start of search range.\"\n          },\n          \"window_end\": {\n            \"type\": \"string\",\n            \"description\": \"End of search range.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Slot length.\"\n          },\n          \"working_hours_only\": {\n            \"type\": \"boolean\",\n            \"description\": \"Filter by business hours.\"\n          },\n          \"max_results\": {\n            \"type\": \"integer\",\n            \"description\": \"Result limit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    "patchedSpec": {
+      "id": "calendar-booking",
+      "title": "calendar-booking-tools",
+      "version": "1.0.0",
+      "description": "Tools for scheduling, rescheduling, and finding available calendar slots.",
+      "format": "mcp-json",
+      "tools": [
+        {
+          "name": "schedule_meeting",
+          "description": "Books a meeting.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "title",
+              "start_time",
+              "duration_minutes",
+              "attendees"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Meeting title."
+              },
+              "start_time": {
+                "type": "string",
+                "description": "When the meeting starts."
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "description": "How long it lasts."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "Timezone."
+              },
+              "attendees": {
+                "type": "array",
+                "description": "Who is invited.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "optional": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "conference_type": {
+                "type": "string",
+                "description": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+                "enum": [
+                  "google_meet",
+                  "zoom",
+                  "teams",
+                  "none"
+                ],
+                "examples": [
+                  "google_meet"
+                ]
+              },
+              "room_id": {
+                "type": "string",
+                "description": "Physical room."
+              },
+              "virtual_link": {
+                "type": "string",
+                "description": "Online meeting link."
+              },
+              "recurrence": {
+                "type": "string",
+                "description": "Repeat schedule."
+              }
+            }
+          }
+        },
+        {
+          "name": "reschedule_event",
+          "description": "Moves an existing event.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "new_start_time",
+              "notify_attendees"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "description": "Event identifier."
+              },
+              "new_start_time": {
+                "type": "string",
+                "description": "Updated start."
+              },
+              "new_duration_minutes": {
+                "type": "integer",
+                "description": "Updated length."
+              },
+              "notify_attendees": {
+                "type": "string",
+                "description": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
+                "enum": [
+                  "all",
+                  "external_only",
+                  "none"
+                ],
+                "examples": [
+                  "all"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Optional note."
+              }
+            }
+          }
+        },
+        {
+          "name": "find_available_slots",
+          "description": "Finds open times for a group.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "attendee_emails",
+              "window_start",
+              "window_end",
+              "duration_minutes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attendee_emails": {
+                "type": "array",
+                "description": "Emails to check.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "window_start": {
+                "type": "string",
+                "description": "Start of search range."
+              },
+              "window_end": {
+                "type": "string",
+                "description": "End of search range."
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "description": "Slot length."
+              },
+              "working_hours_only": {
+                "type": "boolean",
+                "description": "Filter by business hours."
+              },
+              "max_results": {
+                "type": "integer",
+                "description": "Result limit."
+              }
+            }
+          }
+        }
+      ],
+      "raw": "{\n  \"name\": \"calendar-booking-tools\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Tools for scheduling, rescheduling, and finding available calendar slots.\",\n  \"tools\": [\n    {\n      \"name\": \"schedule_meeting\",\n      \"description\": \"Books a meeting.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"title\", \"start_time\", \"duration_minutes\", \"attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"Meeting title.\"\n          },\n          \"start_time\": {\n            \"type\": \"string\",\n            \"description\": \"When the meeting starts.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"How long it lasts.\"\n          },\n          \"timezone\": {\n            \"type\": \"string\",\n            \"description\": \"Timezone.\"\n          },\n          \"attendees\": {\n            \"type\": \"array\",\n            \"description\": \"Who is invited.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\"email\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"email\": {\n                  \"type\": \"string\"\n                },\n                \"optional\": {\n                  \"type\": \"boolean\"\n                }\n              }\n            }\n          },\n          \"conference_type\": {\n            \"type\": \"string\",\n            \"description\": \"Video provider.\"\n          },\n          \"room_id\": {\n            \"type\": \"string\",\n            \"description\": \"Physical room.\"\n          },\n          \"virtual_link\": {\n            \"type\": \"string\",\n            \"description\": \"Online meeting link.\"\n          },\n          \"recurrence\": {\n            \"type\": \"string\",\n            \"description\": \"Repeat schedule.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"reschedule_event\",\n      \"description\": \"Moves an existing event.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"event_id\", \"new_start_time\", \"notify_attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"event_id\": {\n            \"type\": \"string\",\n            \"description\": \"Event identifier.\"\n          },\n          \"new_start_time\": {\n            \"type\": \"string\",\n            \"description\": \"Updated start.\"\n          },\n          \"new_duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Updated length.\"\n          },\n          \"notify_attendees\": {\n            \"type\": \"string\",\n            \"description\": \"Notification mode.\"\n          },\n          \"reason\": {\n            \"type\": \"string\",\n            \"description\": \"Optional note.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"find_available_slots\",\n      \"description\": \"Finds open times for a group.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"attendee_emails\", \"window_start\", \"window_end\", \"duration_minutes\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"attendee_emails\": {\n            \"type\": \"array\",\n            \"description\": \"Emails to check.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"window_start\": {\n            \"type\": \"string\",\n            \"description\": \"Start of search range.\"\n          },\n          \"window_end\": {\n            \"type\": \"string\",\n            \"description\": \"End of search range.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Slot length.\"\n          },\n          \"working_hours_only\": {\n            \"type\": \"boolean\",\n            \"description\": \"Filter by business hours.\"\n          },\n          \"max_results\": {\n            \"type\": \"integer\",\n            \"description\": \"Result limit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    "edits": [
+      {
+        "toolName": "schedule_meeting",
+        "parameter": "conference_type",
+        "kind": "add_enum",
+        "after": [
+          "google_meet",
+          "zoom",
+          "teams",
+          "none"
+        ],
+        "rationale": "Constrains 'conference_type' to exact backend enum values [google_meet, zoom, teams, none].",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "schedule_meeting",
+        "parameter": "conference_type",
+        "kind": "add_example",
+        "after": [
+          "google_meet"
+        ],
+        "rationale": "Adds concrete example \"google_meet\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "schedule_meeting",
+        "parameter": "conference_type",
+        "kind": "clarify_description",
+        "before": "Video provider.",
+        "after": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+        "rationale": "Clarifies 'conference_type': Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "reschedule_event",
+        "parameter": "notify_attendees",
+        "kind": "add_enum",
+        "after": [
+          "all",
+          "external_only",
+          "none"
+        ],
+        "rationale": "Constrains 'notify_attendees' to exact backend enum values [all, external_only, none].",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "reschedule_event",
+        "parameter": "notify_attendees",
+        "kind": "add_example",
+        "after": [
+          "all"
+        ],
+        "rationale": "Adds concrete example \"all\" to disambiguate input format.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "reschedule_event",
+        "parameter": "notify_attendees",
+        "kind": "clarify_description",
+        "before": "Notification mode.",
+        "after": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
+        "rationale": "Clarifies 'notify_attendees': Allowed values: 'all', 'external_only', 'none'.",
+        "triggeredByFailureCount": 2
+      }
+    ],
+    "unifiedDiff": "===================================================================\n--- calendar-booking.before.json\tOriginal messy schema\n+++ calendar-booking.patched.json\tAuto-patched schema\n@@ -53,7 +53,16 @@\n           },\n           \"conference_type\": {\n             \"type\": \"string\",\n-            \"description\": \"Video provider.\"\n+            \"description\": \"Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.\",\n+            \"enum\": [\n+              \"google_meet\",\n+              \"zoom\",\n+              \"teams\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"google_meet\"\n+            ]\n           },\n           \"room_id\": {\n             \"type\": \"string\",\n@@ -96,7 +105,15 @@\n           },\n           \"notify_attendees\": {\n             \"type\": \"string\",\n-            \"description\": \"Notification mode.\"\n+            \"description\": \"Notification mode. Allowed values: 'all', 'external_only', 'none'.\",\n+            \"enum\": [\n+              \"all\",\n+              \"external_only\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"all\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n",
+    "safetyCheck": {
+      "validJsonSchema": true,
+      "requiredFieldsPreserved": true,
+      "typesPreserved": true,
+      "issues": []
+    }
+  },
+  "delta": {
+    "specId": "calendar-booking",
+    "specTitle": "calendar-booking-tools",
+    "mode": "live",
+    "recordedAt": "2026-12-20T12:38:58.812Z",
+    "beforeOverallRate": 0.5,
+    "afterOverallRate": 1,
+    "overallDeltaPoints": 50,
+    "totalRegressions": 0,
+    "totalFixes": 5,
+    "perModel": [
+      {
+        "modelId": "qwen3.5:9b",
+        "beforeRate": 0.5,
+        "afterRate": 1,
+        "beforePassed": 5,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 50,
+        "regressions": [],
+        "fixes": [
+          "cal-01",
+          "cal-03",
+          "cal-05",
+          "cal-06",
+          "cal-10"
+        ]
+      }
+    ],
+    "patch": {
+      "originalSpec": {
+        "id": "calendar-booking",
+        "title": "calendar-booking-tools",
+        "version": "1.0.0",
+        "description": "Tools for scheduling, rescheduling, and finding available calendar slots.",
+        "format": "mcp-json",
+        "tools": [
+          {
+            "name": "schedule_meeting",
+            "description": "Books a meeting.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "title",
+                "start_time",
+                "duration_minutes",
+                "attendees"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Meeting title."
+                },
+                "start_time": {
+                  "type": "string",
+                  "description": "When the meeting starts."
+                },
+                "duration_minutes": {
+                  "type": "integer",
+                  "description": "How long it lasts."
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "Timezone."
+                },
+                "attendees": {
+                  "type": "array",
+                  "description": "Who is invited.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "email"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "conference_type": {
+                  "type": "string",
+                  "description": "Video provider."
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Physical room."
+                },
+                "virtual_link": {
+                  "type": "string",
+                  "description": "Online meeting link."
+                },
+                "recurrence": {
+                  "type": "string",
+                  "description": "Repeat schedule."
+                }
+              }
+            }
+          },
+          {
+            "name": "reschedule_event",
+            "description": "Moves an existing event.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "event_id",
+                "new_start_time",
+                "notify_attendees"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "description": "Event identifier."
+                },
+                "new_start_time": {
+                  "type": "string",
+                  "description": "Updated start."
+                },
+                "new_duration_minutes": {
+                  "type": "integer",
+                  "description": "Updated length."
+                },
+                "notify_attendees": {
+                  "type": "string",
+                  "description": "Notification mode."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Optional note."
+                }
+              }
+            }
+          },
+          {
+            "name": "find_available_slots",
+            "description": "Finds open times for a group.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "attendee_emails",
+                "window_start",
+                "window_end",
+                "duration_minutes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "attendee_emails": {
+                  "type": "array",
+                  "description": "Emails to check.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "window_start": {
+                  "type": "string",
+                  "description": "Start of search range."
+                },
+                "window_end": {
+                  "type": "string",
+                  "description": "End of search range."
+                },
+                "duration_minutes": {
+                  "type": "integer",
+                  "description": "Slot length."
+                },
+                "working_hours_only": {
+                  "type": "boolean",
+                  "description": "Filter by business hours."
+                },
+                "max_results": {
+                  "type": "integer",
+                  "description": "Result limit."
+                }
+              }
+            }
+          }
+        ],
+        "raw": "{\n  \"name\": \"calendar-booking-tools\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Tools for scheduling, rescheduling, and finding available calendar slots.\",\n  \"tools\": [\n    {\n      \"name\": \"schedule_meeting\",\n      \"description\": \"Books a meeting.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"title\", \"start_time\", \"duration_minutes\", \"attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"Meeting title.\"\n          },\n          \"start_time\": {\n            \"type\": \"string\",\n            \"description\": \"When the meeting starts.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"How long it lasts.\"\n          },\n          \"timezone\": {\n            \"type\": \"string\",\n            \"description\": \"Timezone.\"\n          },\n          \"attendees\": {\n            \"type\": \"array\",\n            \"description\": \"Who is invited.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\"email\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"email\": {\n                  \"type\": \"string\"\n                },\n                \"optional\": {\n                  \"type\": \"boolean\"\n                }\n              }\n            }\n          },\n          \"conference_type\": {\n            \"type\": \"string\",\n            \"description\": \"Video provider.\"\n          },\n          \"room_id\": {\n            \"type\": \"string\",\n            \"description\": \"Physical room.\"\n          },\n          \"virtual_link\": {\n            \"type\": \"string\",\n            \"description\": \"Online meeting link.\"\n          },\n          \"recurrence\": {\n            \"type\": \"string\",\n            \"description\": \"Repeat schedule.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"reschedule_event\",\n      \"description\": \"Moves an existing event.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"event_id\", \"new_start_time\", \"notify_attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"event_id\": {\n            \"type\": \"string\",\n            \"description\": \"Event identifier.\"\n          },\n          \"new_start_time\": {\n            \"type\": \"string\",\n            \"description\": \"Updated start.\"\n          },\n          \"new_duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Updated length.\"\n          },\n          \"notify_attendees\": {\n            \"type\": \"string\",\n            \"description\": \"Notification mode.\"\n          },\n          \"reason\": {\n            \"type\": \"string\",\n            \"description\": \"Optional note.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"find_available_slots\",\n      \"description\": \"Finds open times for a group.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"attendee_emails\", \"window_start\", \"window_end\", \"duration_minutes\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"attendee_emails\": {\n            \"type\": \"array\",\n            \"description\": \"Emails to check.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"window_start\": {\n            \"type\": \"string\",\n            \"description\": \"Start of search range.\"\n          },\n          \"window_end\": {\n            \"type\": \"string\",\n            \"description\": \"End of search range.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Slot length.\"\n          },\n          \"working_hours_only\": {\n            \"type\": \"boolean\",\n            \"description\": \"Filter by business hours.\"\n          },\n          \"max_results\": {\n            \"type\": \"integer\",\n            \"description\": \"Result limit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+      },
+      "patchedSpec": {
+        "id": "calendar-booking",
+        "title": "calendar-booking-tools",
+        "version": "1.0.0",
+        "description": "Tools for scheduling, rescheduling, and finding available calendar slots.",
+        "format": "mcp-json",
+        "tools": [
+          {
+            "name": "schedule_meeting",
+            "description": "Books a meeting.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "title",
+                "start_time",
+                "duration_minutes",
+                "attendees"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Meeting title."
+                },
+                "start_time": {
+                  "type": "string",
+                  "description": "When the meeting starts."
+                },
+                "duration_minutes": {
+                  "type": "integer",
+                  "description": "How long it lasts."
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "Timezone."
+                },
+                "attendees": {
+                  "type": "array",
+                  "description": "Who is invited.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "email"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "conference_type": {
+                  "type": "string",
+                  "description": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+                  "enum": [
+                    "google_meet",
+                    "zoom",
+                    "teams",
+                    "none"
+                  ],
+                  "examples": [
+                    "google_meet"
+                  ]
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Physical room."
+                },
+                "virtual_link": {
+                  "type": "string",
+                  "description": "Online meeting link."
+                },
+                "recurrence": {
+                  "type": "string",
+                  "description": "Repeat schedule."
+                }
+              }
+            }
+          },
+          {
+            "name": "reschedule_event",
+            "description": "Moves an existing event.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "event_id",
+                "new_start_time",
+                "notify_attendees"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "description": "Event identifier."
+                },
+                "new_start_time": {
+                  "type": "string",
+                  "description": "Updated start."
+                },
+                "new_duration_minutes": {
+                  "type": "integer",
+                  "description": "Updated length."
+                },
+                "notify_attendees": {
+                  "type": "string",
+                  "description": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
+                  "enum": [
+                    "all",
+                    "external_only",
+                    "none"
+                  ],
+                  "examples": [
+                    "all"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Optional note."
+                }
+              }
+            }
+          },
+          {
+            "name": "find_available_slots",
+            "description": "Finds open times for a group.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "attendee_emails",
+                "window_start",
+                "window_end",
+                "duration_minutes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "attendee_emails": {
+                  "type": "array",
+                  "description": "Emails to check.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "window_start": {
+                  "type": "string",
+                  "description": "Start of search range."
+                },
+                "window_end": {
+                  "type": "string",
+                  "description": "End of search range."
+                },
+                "duration_minutes": {
+                  "type": "integer",
+                  "description": "Slot length."
+                },
+                "working_hours_only": {
+                  "type": "boolean",
+                  "description": "Filter by business hours."
+                },
+                "max_results": {
+                  "type": "integer",
+                  "description": "Result limit."
+                }
+              }
+            }
+          }
+        ],
+        "raw": "{\n  \"name\": \"calendar-booking-tools\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Tools for scheduling, rescheduling, and finding available calendar slots.\",\n  \"tools\": [\n    {\n      \"name\": \"schedule_meeting\",\n      \"description\": \"Books a meeting.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"title\", \"start_time\", \"duration_minutes\", \"attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\",\n            \"description\": \"Meeting title.\"\n          },\n          \"start_time\": {\n            \"type\": \"string\",\n            \"description\": \"When the meeting starts.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"How long it lasts.\"\n          },\n          \"timezone\": {\n            \"type\": \"string\",\n            \"description\": \"Timezone.\"\n          },\n          \"attendees\": {\n            \"type\": \"array\",\n            \"description\": \"Who is invited.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\"email\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"email\": {\n                  \"type\": \"string\"\n                },\n                \"optional\": {\n                  \"type\": \"boolean\"\n                }\n              }\n            }\n          },\n          \"conference_type\": {\n            \"type\": \"string\",\n            \"description\": \"Video provider.\"\n          },\n          \"room_id\": {\n            \"type\": \"string\",\n            \"description\": \"Physical room.\"\n          },\n          \"virtual_link\": {\n            \"type\": \"string\",\n            \"description\": \"Online meeting link.\"\n          },\n          \"recurrence\": {\n            \"type\": \"string\",\n            \"description\": \"Repeat schedule.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"reschedule_event\",\n      \"description\": \"Moves an existing event.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"event_id\", \"new_start_time\", \"notify_attendees\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"event_id\": {\n            \"type\": \"string\",\n            \"description\": \"Event identifier.\"\n          },\n          \"new_start_time\": {\n            \"type\": \"string\",\n            \"description\": \"Updated start.\"\n          },\n          \"new_duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Updated length.\"\n          },\n          \"notify_attendees\": {\n            \"type\": \"string\",\n            \"description\": \"Notification mode.\"\n          },\n          \"reason\": {\n            \"type\": \"string\",\n            \"description\": \"Optional note.\"\n          }\n        }\n      }\n    },\n    {\n      \"name\": \"find_available_slots\",\n      \"description\": \"Finds open times for a group.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"required\": [\"attendee_emails\", \"window_start\", \"window_end\", \"duration_minutes\"],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"attendee_emails\": {\n            \"type\": \"array\",\n            \"description\": \"Emails to check.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"window_start\": {\n            \"type\": \"string\",\n            \"description\": \"Start of search range.\"\n          },\n          \"window_end\": {\n            \"type\": \"string\",\n            \"description\": \"End of search range.\"\n          },\n          \"duration_minutes\": {\n            \"type\": \"integer\",\n            \"description\": \"Slot length.\"\n          },\n          \"working_hours_only\": {\n            \"type\": \"boolean\",\n            \"description\": \"Filter by business hours.\"\n          },\n          \"max_results\": {\n            \"type\": \"integer\",\n            \"description\": \"Result limit.\"\n          }\n        }\n      }\n    }\n  ]\n}\n"
+      },
+      "edits": [
+        {
+          "toolName": "schedule_meeting",
+          "parameter": "conference_type",
+          "kind": "add_enum",
+          "after": [
+            "google_meet",
+            "zoom",
+            "teams",
+            "none"
+          ],
+          "rationale": "Constrains 'conference_type' to exact backend enum values [google_meet, zoom, teams, none].",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "schedule_meeting",
+          "parameter": "conference_type",
+          "kind": "add_example",
+          "after": [
+            "google_meet"
+          ],
+          "rationale": "Adds concrete example \"google_meet\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "schedule_meeting",
+          "parameter": "conference_type",
+          "kind": "clarify_description",
+          "before": "Video provider.",
+          "after": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+          "rationale": "Clarifies 'conference_type': Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "reschedule_event",
+          "parameter": "notify_attendees",
+          "kind": "add_enum",
+          "after": [
+            "all",
+            "external_only",
+            "none"
+          ],
+          "rationale": "Constrains 'notify_attendees' to exact backend enum values [all, external_only, none].",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "reschedule_event",
+          "parameter": "notify_attendees",
+          "kind": "add_example",
+          "after": [
+            "all"
+          ],
+          "rationale": "Adds concrete example \"all\" to disambiguate input format.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "reschedule_event",
+          "parameter": "notify_attendees",
+          "kind": "clarify_description",
+          "before": "Notification mode.",
+          "after": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
+          "rationale": "Clarifies 'notify_attendees': Allowed values: 'all', 'external_only', 'none'.",
+          "triggeredByFailureCount": 2
+        }
+      ],
+      "unifiedDiff": "===================================================================\n--- calendar-booking.before.json\tOriginal messy schema\n+++ calendar-booking.patched.json\tAuto-patched schema\n@@ -53,7 +53,16 @@\n           },\n           \"conference_type\": {\n             \"type\": \"string\",\n-            \"description\": \"Video provider.\"\n+            \"description\": \"Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.\",\n+            \"enum\": [\n+              \"google_meet\",\n+              \"zoom\",\n+              \"teams\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"google_meet\"\n+            ]\n           },\n           \"room_id\": {\n             \"type\": \"string\",\n@@ -96,7 +105,15 @@\n           },\n           \"notify_attendees\": {\n             \"type\": \"string\",\n-            \"description\": \"Notification mode.\"\n+            \"description\": \"Notification mode. Allowed values: 'all', 'external_only', 'none'.\",\n+            \"enum\": [\n+              \"all\",\n+              \"external_only\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"all\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n",
+      "safetyCheck": {
+        "validJsonSchema": true,
+        "requiredFieldsPreserved": true,
+        "typesPreserved": true,
+        "issues": []
+      }
+    }
+  }
+}

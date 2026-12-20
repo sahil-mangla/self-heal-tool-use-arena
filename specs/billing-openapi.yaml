@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Acme Billing API
+  version: 1.4.0
+  description: Stripe-like billing endpoints for invoices, refunds, and subscriptions.
+servers:
+  - url: https://api.acmebilling.example/v1
+paths:
+  /invoices:
+    post:
+      operationId: create_invoice
+      summary: Create invoice
+      description: Creates a customer invoice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - amount
+                - currency
+                - due_date
+              additionalProperties: false
+              properties:
+                customer_id:
+                  type: string
+                  description: Customer identifier.
+                amount:
+                  type: integer
+                  description: Invoice amount.
+                currency:
+                  type: string
+                  description: Currency for the invoice.
+                due_date:
+                  type: string
+                  description: When payment is due.
+                collection_method:
+                  type: string
+                  description: How to collect payment.
+                discount_percent:
+                  type: number
+                  description: Percentage discount.
+                discount_amount_cents:
+                  type: integer
+                  description: Fixed discount.
+                billing_address:
+                  type: object
+                  description: Customer address.
+                  required:
+                    - line1
+                    - postal_code
+                    - country
+                  additionalProperties: false
+                  properties:
+                    line1:
+                      type: string
+                    city:
+                      type: string
+                    postal_code:
+                      type: string
+                      description: Code for the address.
+                    country:
+                      type: string
+                      description: Country.
+  /refunds:
+    post:
+      operationId: issue_refund
+      summary: Issue refund
+      description: Refunds a charge.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - charge_id
+                - reason
+              additionalProperties: false
+              properties:
+                charge_id:
+                  type: string
+                  description: Charge to refund.
+                amount:
+                  type: integer
+                  description: Amount to refund.
+                reason:
+                  type: string
+                  description: Why this charge is being refunded.
+                metadata:
+                  type: object
+                  description: Extra data.
+                  additionalProperties:
+                    type: string
+  /subscriptions/{subscription_id}:
+    patch:
+      operationId: update_subscription
+      summary: Update subscription
+      description: Updates an active subscription plan or status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - subscription_id
+                - proration_behavior
+              additionalProperties: false
+              properties:
+                subscription_id:
+                  type: string
+                  description: Subscription ID.
+                plan_tier:
+                  type: string
+                  description: Target plan.
+                proration_behavior:
+                  type: string
+                  description: How to prorate changes.
+                cancel_at_period_end:
+                  type: boolean
+                  description: Cancel later flag.
+                billing_cycle_anchor:
+                  type: string
+                  description: Anchor date.
+                seat_count:
+                  type: integer
+                  description: Number of seats.

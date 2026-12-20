@@ -1,0 +1,40 @@
+{
+  "name": "self-heal-tool-use-arena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-login arena that races 3 LLMs on messy tool specs, maps parameter failures, emits safe auto-patched schema diffs, and re-runs to measure before/after pass-rate delta.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "arena": "tsx src/cli/run-arena.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "diff": "^8.0.2",
+    "js-yaml": "^4.1.0",
+    "lucide-react": "^0.487.0",
+    "next": "^15.5.31",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/diff": "^7.0.2",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
