@@ -42,6 +42,17 @@ describe("parseToolSpec", () => {
     ]);
   });
 
+  it("parses deploy-ops-openapi.yaml into 3 normalized tools", () => {
+    const raw = fs.readFileSync(path.join(root, "specs/deploy-ops-openapi.yaml"), "utf-8");
+    const spec = parseToolSpec(raw, "deploy-ops-openapi");
+    expect(spec.format).toBe("openapi-yaml");
+    expect(spec.tools.map((t) => t.name)).toEqual([
+      "trigger_deployment",
+      "rollback_release",
+      "create_incident",
+    ]);
+  });
+
   it("throws clear error on empty or unrecognized input", () => {
     expect(() => parseToolSpec("   ")).toThrow(/empty/i);
     expect(() => parseToolSpec(JSON.stringify({ hello: "world" }))).toThrow(/Unrecognized/);

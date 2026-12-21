@@ -1,0 +1,3155 @@
+{
+  "specId": "deploy-ops-openapi",
+  "specTitle": "Cloud Deploy & Incident Ops API",
+  "mode": "replay",
+  "provider": "ollama",
+  "recordedAt": "2026-12-21T06:27:28.006Z",
+  "models": [
+    {
+      "id": "qwen3.5:9b",
+      "label": "Ollama · qwen3.5:9b",
+      "provider": "ollama",
+      "model": "qwen3.5:9b"
+    }
+  ],
+  "before": {
+    "specId": "deploy-ops-openapi",
+    "specTitle": "Cloud Deploy & Incident Ops API",
+    "phase": "before",
+    "mode": "live",
+    "recordedAt": "2026-12-21T06:26:41.418Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "ops-01",
+        "title": "Deploy API to production with canary strategy and GB→MB conversion",
+        "category": "unit_ambiguity",
+        "prompt": "Deploy service 'payments-api' to production using image tag 'v2.4.1' with a canary rollout, 4 replicas, 2 GB memory limit per replica, and a 5-minute timeout.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+              "example": "prod"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+              "example": "canary"
+            },
+            {
+              "path": "memory_limit_mb",
+              "minimum": 128,
+              "maximum": 32768,
+              "hint": "Memory limit in integer megabytes (e.g., 2048 for 2 GB).",
+              "unit": "MB",
+              "example": 2048
+            },
+            {
+              "path": "timeout_seconds",
+              "minimum": 30,
+              "maximum": 3600,
+              "hint": "Timeout in integer seconds (e.g., 300 for 5 minutes).",
+              "unit": "seconds",
+              "example": 300
+            },
+            {
+              "path": "replicas",
+              "minimum": 1,
+              "maximum": 50,
+              "hint": "Positive integer replica count between 1 and 50.",
+              "example": 4
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "prod",
+            "strategy": "canary",
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          }
+        }
+      },
+      {
+        "id": "ops-02",
+        "title": "Deploy with nested health_check probe object",
+        "category": "nested_object",
+        "prompt": "Roll out 'auth-worker' to staging using commit SHA a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2 with a rolling deploy. Configure health check on path '/healthz' every 15 seconds expecting HTTP 200.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "rolling"
+            },
+            {
+              "path": "commit_sha",
+              "pattern": "^[0-9a-f]{40}$",
+              "hint": "Full 40-character lowercase hex git SHA. Mutually exclusive with 'image_tag'.",
+              "example": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            {
+              "path": "health_check.path",
+              "pattern": "^/",
+              "hint": "Leading-slash HTTP probe path (e.g., '/healthz').",
+              "example": "/healthz"
+            },
+            {
+              "path": "health_check.interval_seconds",
+              "minimum": 5,
+              "maximum": 300,
+              "hint": "Probe interval in integer seconds.",
+              "unit": "seconds",
+              "example": 15
+            },
+            {
+              "path": "health_check.expected_status",
+              "minimum": 200,
+              "maximum": 299,
+              "hint": "Expected 2xx HTTP status code integer (e.g., 200).",
+              "example": 200
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "staging",
+            "strategy": "rolling",
+            "health_check.expected_status": 200
+          }
+        }
+      },
+      {
+        "id": "ops-03",
+        "title": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "category": "date_or_format",
+        "prompt": "Schedule a blue-green deployment of 'search-index' to production with image tag 'v3.0.0' starting January 26, 2027 at 02:30 UTC, with 512 MB RAM and 6 replicas.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "blue_green"
+            },
+            {
+              "path": "scheduled_at",
+              "format": "date-time",
+              "hint": "RFC-3339 / ISO-8601 UTC timestamp, e.g. '2027-01-26T02:30:00Z'.",
+              "example": "2027-01-26T02:30:00Z"
+            },
+            {
+              "path": "memory_limit_mb",
+              "minimum": 128,
+              "maximum": 32768,
+              "hint": "Memory limit in integer MB.",
+              "unit": "MB",
+              "example": 512
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "prod",
+            "strategy": "blue_green",
+            "memory_limit_mb": 512
+          }
+        }
+      },
+      {
+        "id": "ops-04",
+        "title": "Deploy to development environment (enum shorthand)",
+        "category": "enum_constraint",
+        "prompt": "Deploy 'billing-cron' to the development environment with image tag 'dev-latest' using a standard rolling update.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'development').",
+              "example": "dev"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "rolling"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "dev",
+            "strategy": "rolling"
+          }
+        }
+      },
+      {
+        "id": "ops-05",
+        "title": "Immediate production rollback with enum mode",
+        "category": "enum_constraint",
+        "prompt": "Immediately roll back 'checkout-api' in production to release 'rel-2026-12-19' because error rates spiked above 5%.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "immediate"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "prod",
+            "rollback_mode": "immediate"
+          }
+        }
+      },
+      {
+        "id": "ops-06",
+        "title": "Gradual canary drain rollback with drain seconds",
+        "category": "enum_constraint",
+        "prompt": "Revert 'api-gateway' in staging to 'rel-1.9.8' by draining canary traffic over 2 minutes.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "canary_drain"
+            },
+            {
+              "path": "drain_seconds",
+              "minimum": 10,
+              "maximum": 900,
+              "hint": "Drain wait duration in integer seconds (120 for 2 minutes).",
+              "unit": "seconds",
+              "example": 120
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "staging",
+            "rollback_mode": "canary_drain",
+            "drain_seconds": 120
+          }
+        }
+      },
+      {
+        "id": "ops-07",
+        "title": "Blue-green swap rollback",
+        "category": "enum_constraint",
+        "prompt": "Switch production 'web-frontend' back to 'rel-4.2.0' using a blue/green traffic swap.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "blue_green_swap"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "prod",
+            "rollback_mode": "blue_green_swap"
+          }
+        }
+      },
+      {
+        "id": "ops-08",
+        "title": "Create P1 incident with canonical severity and #channel format",
+        "category": "enum_constraint",
+        "prompt": "Open a P1 critical incident for 'payments-api' in production titled 'Stripe webhook timeouts', notify Slack channel incidents-prod, page on-call, started 2026-12-21T06:00:00Z.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+              "example": "sev1"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+              "example": "#incidents-prod"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "started_at",
+              "format": "date-time",
+              "hint": "RFC-3339 UTC timestamp e.g. '2026-12-21T06:00:00Z'.",
+              "example": "2026-12-21T06:00:00Z"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev1",
+            "notify_channel": "#incidents-prod",
+            "environment": "prod"
+          }
+        }
+      },
+      {
+        "id": "ops-09",
+        "title": "Create P2 incident without paging on-call",
+        "category": "date_or_format",
+        "prompt": "Log a P2 high-severity incident titled 'Elevated p99 latency on search' on service 'search-index' in staging, alert the Ops-Staging channel, do not page on-call.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+              "example": "sev2"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#'.",
+              "example": "#ops-staging"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev2",
+            "notify_channel": "#ops-staging",
+            "environment": "staging"
+          }
+        }
+      },
+      {
+        "id": "ops-10",
+        "title": "Create low-severity dev incident",
+        "category": "enum_constraint",
+        "prompt": "Record a low-priority P4 incident on 'docs-site' in development titled 'Broken sidebar link', posting to channel #dev-alerts.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+              "example": "sev4"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#'.",
+              "example": "#dev-alerts"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "dev"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev4",
+            "environment": "dev",
+            "notify_channel": "#dev-alerts"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "production",
+            "image_tag": "v2.4.1",
+            "strategy": "canary",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "rawText": "",
+          "latencyMs": 17246,
+          "inputTokens": 935,
+          "outputTokens": 115
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "strategy": "rolling",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "health_check": {
+              "expected_status": 200,
+              "interval_seconds": 15,
+              "path": "/healthz"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 9925,
+          "inputTokens": 968,
+          "outputTokens": 141
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "production",
+            "strategy": "blue-green",
+            "image_tag": "v3.0.0",
+            "scheduled_at": "2027-01-26T02:30:00Z",
+            "memory_limit_mb": 512,
+            "replicas": 6
+          },
+          "rawText": "",
+          "latencyMs": 4241,
+          "inputTokens": 946,
+          "outputTokens": 131
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "strategy",
+            "message": "Value \"blue-green\" for 'strategy' is not in backend enum [\"rolling\", \"canary\", \"blue_green\"].",
+            "expected": "\"rolling\", \"canary\", \"blue_green\"",
+            "received": "\"blue-green\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "strategy",
+            "message": "Parameter 'strategy' expected \"blue_green\" but received \"blue-green\".",
+            "expected": "\"blue_green\"",
+            "received": "\"blue-green\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "development",
+            "strategy": "rolling",
+            "image_tag": "dev-latest"
+          },
+          "rawText": "",
+          "latencyMs": 2091,
+          "inputTokens": 915,
+          "outputTokens": 67
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "production",
+            "target_release": "rel-2026-12-19",
+            "reason": "error rates spiked above 5%"
+          },
+          "rawText": "",
+          "latencyMs": 2602,
+          "inputTokens": 924,
+          "outputTokens": 80
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "missing_required",
+            "parameter": "rollback_mode",
+            "message": "Missing required parameter 'rollback_mode'.",
+            "expected": "present",
+            "received": "undefined"
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "drain",
+            "drain_seconds": 120
+          },
+          "rawText": "",
+          "latencyMs": 2965,
+          "inputTokens": 920,
+          "outputTokens": 89
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"drain\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"drain\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"canary_drain\" but received \"drain\".",
+            "expected": "\"canary_drain\"",
+            "received": "\"drain\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "production",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue-green"
+          },
+          "rawText": "",
+          "latencyMs": 2318,
+          "inputTokens": 917,
+          "outputTokens": 72
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"blue-green\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"blue-green\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"blue_green_swap\" but received \"blue-green\".",
+            "expected": "\"blue_green_swap\"",
+            "received": "\"blue-green\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "P1",
+            "notify_channel": "incidents-prod",
+            "page_oncall": true,
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "rawText": "",
+          "latencyMs": 3675,
+          "inputTokens": 944,
+          "outputTokens": 115
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P1\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P1\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "incidents-prod"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev1\" but received \"P1\".",
+            "expected": "\"sev1\"",
+            "received": "\"P1\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#incidents-prod\" but received \"incidents-prod\".",
+            "expected": "\"#incidents-prod\"",
+            "received": "\"incidents-prod\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "P2",
+            "notify_channel": "Ops-Staging",
+            "page_oncall": false
+          },
+          "rawText": "",
+          "latencyMs": 2988,
+          "inputTokens": 933,
+          "outputTokens": 88
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P2\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#'.).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "Ops-Staging"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev2\" but received \"P2\".",
+            "expected": "\"sev2\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#ops-staging\" but received \"Ops-Staging\".",
+            "expected": "\"#ops-staging\"",
+            "received": "\"Ops-Staging\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "P4",
+            "notify_channel": "#dev-alerts"
+          },
+          "rawText": "",
+          "latencyMs": 2634,
+          "inputTokens": 920,
+          "outputTokens": 69
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P4\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P4\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev4\" but received \"P4\".",
+            "expected": "\"sev4\"",
+            "received": "\"P4\""
+          }
+        ]
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 1,
+        "total": 10,
+        "rate": 0.1
+      }
+    ],
+    "overallPassRate": 0.1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [
+        "missing_required",
+        "enum_hallucination",
+        "bad_format",
+        "unit_or_value_error"
+      ],
+      "parameters": [
+        "environment",
+        "notify_channel",
+        "rollback_mode",
+        "severity",
+        "strategy"
+      ],
+      "byMode": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "missing_required",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-05"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "enum_hallucination",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "bad_format",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "unit_or_value_error",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        }
+      ],
+      "byParameter": [
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "environment",
+          "count": 5,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-07"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "notify_channel",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "rollback_mode",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-05",
+            "ops-06",
+            "ops-07"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "severity",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "qwen3.5:9b",
+          "column": "strategy",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-03"
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "specId": "deploy-ops-openapi",
+    "specTitle": "Cloud Deploy & Incident Ops API",
+    "phase": "after",
+    "mode": "live",
+    "recordedAt": "2026-12-21T06:27:28.006Z",
+    "models": [
+      {
+        "id": "qwen3.5:9b",
+        "label": "Ollama · qwen3.5:9b",
+        "provider": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "ops-01",
+        "title": "Deploy API to production with canary strategy and GB→MB conversion",
+        "category": "unit_ambiguity",
+        "prompt": "Deploy service 'payments-api' to production using image tag 'v2.4.1' with a canary rollout, 4 replicas, 2 GB memory limit per replica, and a 5-minute timeout.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+              "example": "prod"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+              "example": "canary"
+            },
+            {
+              "path": "memory_limit_mb",
+              "minimum": 128,
+              "maximum": 32768,
+              "hint": "Memory limit in integer megabytes (e.g., 2048 for 2 GB).",
+              "unit": "MB",
+              "example": 2048
+            },
+            {
+              "path": "timeout_seconds",
+              "minimum": 30,
+              "maximum": 3600,
+              "hint": "Timeout in integer seconds (e.g., 300 for 5 minutes).",
+              "unit": "seconds",
+              "example": 300
+            },
+            {
+              "path": "replicas",
+              "minimum": 1,
+              "maximum": 50,
+              "hint": "Positive integer replica count between 1 and 50.",
+              "example": 4
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "prod",
+            "strategy": "canary",
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          }
+        }
+      },
+      {
+        "id": "ops-02",
+        "title": "Deploy with nested health_check probe object",
+        "category": "nested_object",
+        "prompt": "Roll out 'auth-worker' to staging using commit SHA a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2 with a rolling deploy. Configure health check on path '/healthz' every 15 seconds expecting HTTP 200.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "rolling"
+            },
+            {
+              "path": "commit_sha",
+              "pattern": "^[0-9a-f]{40}$",
+              "hint": "Full 40-character lowercase hex git SHA. Mutually exclusive with 'image_tag'.",
+              "example": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            {
+              "path": "health_check.path",
+              "pattern": "^/",
+              "hint": "Leading-slash HTTP probe path (e.g., '/healthz').",
+              "example": "/healthz"
+            },
+            {
+              "path": "health_check.interval_seconds",
+              "minimum": 5,
+              "maximum": 300,
+              "hint": "Probe interval in integer seconds.",
+              "unit": "seconds",
+              "example": 15
+            },
+            {
+              "path": "health_check.expected_status",
+              "minimum": 200,
+              "maximum": 299,
+              "hint": "Expected 2xx HTTP status code integer (e.g., 200).",
+              "example": 200
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "staging",
+            "strategy": "rolling",
+            "health_check.expected_status": 200
+          }
+        }
+      },
+      {
+        "id": "ops-03",
+        "title": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "category": "date_or_format",
+        "prompt": "Schedule a blue-green deployment of 'search-index' to production with image tag 'v3.0.0' starting January 26, 2027 at 02:30 UTC, with 512 MB RAM and 6 replicas.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "blue_green"
+            },
+            {
+              "path": "scheduled_at",
+              "format": "date-time",
+              "hint": "RFC-3339 / ISO-8601 UTC timestamp, e.g. '2027-01-26T02:30:00Z'.",
+              "example": "2027-01-26T02:30:00Z"
+            },
+            {
+              "path": "memory_limit_mb",
+              "minimum": 128,
+              "maximum": 32768,
+              "hint": "Memory limit in integer MB.",
+              "unit": "MB",
+              "example": 512
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "prod",
+            "strategy": "blue_green",
+            "memory_limit_mb": 512
+          }
+        }
+      },
+      {
+        "id": "ops-04",
+        "title": "Deploy to development environment (enum shorthand)",
+        "category": "enum_constraint",
+        "prompt": "Deploy 'billing-cron' to the development environment with image tag 'dev-latest' using a standard rolling update.",
+        "expectedTool": "trigger_deployment",
+        "contract": {
+          "toolName": "trigger_deployment",
+          "mutuallyExclusiveGroups": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'development').",
+              "example": "dev"
+            },
+            {
+              "path": "strategy",
+              "enum": [
+                "rolling",
+                "canary",
+                "blue_green"
+              ],
+              "hint": "Allowed values: 'rolling', 'canary', 'blue_green'.",
+              "example": "rolling"
+            }
+          ]
+        },
+        "assertions": {
+          "forbidBoth": [
+            [
+              "image_tag",
+              "commit_sha"
+            ]
+          ],
+          "expectedValues": {
+            "environment": "dev",
+            "strategy": "rolling"
+          }
+        }
+      },
+      {
+        "id": "ops-05",
+        "title": "Immediate production rollback with enum mode",
+        "category": "enum_constraint",
+        "prompt": "Immediately roll back 'checkout-api' in production to release 'rel-2026-12-19' because error rates spiked above 5%.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "immediate"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "prod",
+            "rollback_mode": "immediate"
+          }
+        }
+      },
+      {
+        "id": "ops-06",
+        "title": "Gradual canary drain rollback with drain seconds",
+        "category": "enum_constraint",
+        "prompt": "Revert 'api-gateway' in staging to 'rel-1.9.8' by draining canary traffic over 2 minutes.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "canary_drain"
+            },
+            {
+              "path": "drain_seconds",
+              "minimum": 10,
+              "maximum": 900,
+              "hint": "Drain wait duration in integer seconds (120 for 2 minutes).",
+              "unit": "seconds",
+              "example": 120
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "staging",
+            "rollback_mode": "canary_drain",
+            "drain_seconds": 120
+          }
+        }
+      },
+      {
+        "id": "ops-07",
+        "title": "Blue-green swap rollback",
+        "category": "enum_constraint",
+        "prompt": "Switch production 'web-frontend' back to 'rel-4.2.0' using a blue/green traffic swap.",
+        "expectedTool": "rollback_release",
+        "contract": {
+          "toolName": "rollback_release",
+          "rules": [
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "rollback_mode",
+              "enum": [
+                "immediate",
+                "canary_drain",
+                "blue_green_swap"
+              ],
+              "hint": "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+              "example": "blue_green_swap"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "environment": "prod",
+            "rollback_mode": "blue_green_swap"
+          }
+        }
+      },
+      {
+        "id": "ops-08",
+        "title": "Create P1 incident with canonical severity and #channel format",
+        "category": "enum_constraint",
+        "prompt": "Open a P1 critical incident for 'payments-api' in production titled 'Stripe webhook timeouts', notify Slack channel incidents-prod, page on-call, started 2026-12-21T06:00:00Z.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+              "example": "sev1"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+              "example": "#incidents-prod"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "prod"
+            },
+            {
+              "path": "started_at",
+              "format": "date-time",
+              "hint": "RFC-3339 UTC timestamp e.g. '2026-12-21T06:00:00Z'.",
+              "example": "2026-12-21T06:00:00Z"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev1",
+            "notify_channel": "#incidents-prod",
+            "environment": "prod"
+          }
+        }
+      },
+      {
+        "id": "ops-09",
+        "title": "Create P2 incident without paging on-call",
+        "category": "date_or_format",
+        "prompt": "Log a P2 high-severity incident titled 'Elevated p99 latency on search' on service 'search-index' in staging, alert the Ops-Staging channel, do not page on-call.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+              "example": "sev2"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#'.",
+              "example": "#ops-staging"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Allowed values: 'dev', 'staging', 'prod'.",
+              "example": "staging"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev2",
+            "notify_channel": "#ops-staging",
+            "environment": "staging"
+          }
+        }
+      },
+      {
+        "id": "ops-10",
+        "title": "Create low-severity dev incident",
+        "category": "enum_constraint",
+        "prompt": "Record a low-priority P4 incident on 'docs-site' in development titled 'Broken sidebar link', posting to channel #dev-alerts.",
+        "expectedTool": "create_incident",
+        "contract": {
+          "toolName": "create_incident",
+          "rules": [
+            {
+              "path": "severity",
+              "enum": [
+                "sev1",
+                "sev2",
+                "sev3",
+                "sev4"
+              ],
+              "hint": "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+              "example": "sev4"
+            },
+            {
+              "path": "notify_channel",
+              "pattern": "^#[a-z0-9-]+$",
+              "hint": "Lowercase Slack channel name prefixed with '#'.",
+              "example": "#dev-alerts"
+            },
+            {
+              "path": "environment",
+              "enum": [
+                "dev",
+                "staging",
+                "prod"
+              ],
+              "hint": "Short lowercase code: 'dev', 'staging', or 'prod'.",
+              "example": "dev"
+            }
+          ]
+        },
+        "assertions": {
+          "expectedValues": {
+            "severity": "sev4",
+            "environment": "dev",
+            "notify_channel": "#dev-alerts"
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "prod",
+            "strategy": "canary",
+            "image_tag": "v2.4.1",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "rawText": "",
+          "latencyMs": 10312,
+          "inputTokens": 1145,
+          "outputTokens": 115
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "strategy": "rolling",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "health_check": {
+              "expected_status": 200,
+              "interval_seconds": 15,
+              "path": "/healthz"
+            }
+          },
+          "rawText": "",
+          "latencyMs": 10448,
+          "inputTokens": 1178,
+          "outputTokens": 141
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "prod",
+            "strategy": "blue_green",
+            "image_tag": "v3.0.0",
+            "scheduled_at": "2027-01-26T02:30:00Z",
+            "memory_limit_mb": 512,
+            "replicas": 6
+          },
+          "rawText": "",
+          "latencyMs": 4796,
+          "inputTokens": 1156,
+          "outputTokens": 131
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "dev",
+            "strategy": "rolling",
+            "image_tag": "dev-latest"
+          },
+          "rawText": "",
+          "latencyMs": 2467,
+          "inputTokens": 1125,
+          "outputTokens": 67
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "prod",
+            "target_release": "rel-2026-12-19",
+            "rollback_mode": "immediate",
+            "reason": "error rates spiked above 5%"
+          },
+          "rawText": "",
+          "latencyMs": 3036,
+          "inputTokens": 1134,
+          "outputTokens": 94
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "canary_drain",
+            "drain_seconds": 120
+          },
+          "rawText": "",
+          "latencyMs": 3087,
+          "inputTokens": 1130,
+          "outputTokens": 91
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "prod",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue_green_swap"
+          },
+          "rawText": "",
+          "latencyMs": 2442,
+          "inputTokens": 1127,
+          "outputTokens": 73
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "sev1",
+            "notify_channel": "#incidents-prod",
+            "page_oncall": true,
+            "environment": "prod",
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "rawText": "",
+          "latencyMs": 4084,
+          "inputTokens": 1154,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "sev2",
+            "notify_channel": "#ops-staging",
+            "environment": "staging",
+            "page_oncall": false
+          },
+          "rawText": "",
+          "latencyMs": 3132,
+          "inputTokens": 1143,
+          "outputTokens": 102
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "qwen3.5:9b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "sev4",
+            "notify_channel": "#dev-alerts",
+            "environment": "dev"
+          },
+          "rawText": "",
+          "latencyMs": 2704,
+          "inputTokens": 1130,
+          "outputTokens": 81
+        },
+        "passed": true,
+        "issues": []
+      }
+    ],
+    "passRates": [
+      {
+        "modelId": "qwen3.5:9b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      }
+    ],
+    "overallPassRate": 1,
+    "heatmap": {
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "modes": [],
+      "parameters": [],
+      "byMode": [],
+      "byParameter": []
+    }
+  },
+  "patch": {
+    "originalSpec": {
+      "id": "deploy-ops-openapi",
+      "title": "Cloud Deploy & Incident Ops API",
+      "version": "2.1.0",
+      "description": "Deployment, rollback, and incident response endpoints for production services.",
+      "format": "openapi-yaml",
+      "tools": [
+        {
+          "name": "trigger_deployment",
+          "description": "Deploys a service build to a target environment.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "service",
+              "environment",
+              "strategy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Service identifier."
+              },
+              "environment": {
+                "type": "string",
+                "description": "Target environment."
+              },
+              "image_tag": {
+                "type": "string",
+                "description": "Container image tag."
+              },
+              "commit_sha": {
+                "type": "string",
+                "description": "Git commit hash."
+              },
+              "strategy": {
+                "type": "string",
+                "description": "Rollout strategy."
+              },
+              "replicas": {
+                "type": "integer",
+                "description": "Instance count."
+              },
+              "memory_limit_mb": {
+                "type": "integer",
+                "description": "Memory limit per replica."
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "description": "Deploy timeout."
+              },
+              "scheduled_at": {
+                "type": "string",
+                "description": "Optional future deploy time."
+              },
+              "health_check": {
+                "type": "object",
+                "description": "Probe configuration.",
+                "required": [
+                  "path",
+                  "interval_seconds",
+                  "expected_status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "interval_seconds": {
+                    "type": "integer"
+                  },
+                  "expected_status": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/deployments"
+          }
+        },
+        {
+          "name": "rollback_release",
+          "description": "Reverts a service release in an environment.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "service",
+              "environment",
+              "target_release",
+              "rollback_mode"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Service name."
+              },
+              "environment": {
+                "type": "string",
+                "description": "Environment to revert."
+              },
+              "target_release": {
+                "type": "string",
+                "description": "Release version to restore."
+              },
+              "rollback_mode": {
+                "type": "string",
+                "description": "How to revert traffic."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the rollback is happening."
+              },
+              "drain_seconds": {
+                "type": "integer",
+                "description": "Drain wait duration."
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/rollbacks"
+          }
+        },
+        {
+          "name": "create_incident",
+          "description": "Opens an operational incident and notifies responders.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "title",
+              "service",
+              "severity",
+              "notify_channel"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Incident summary."
+              },
+              "service": {
+                "type": "string",
+                "description": "Affected service."
+              },
+              "severity": {
+                "type": "string",
+                "description": "Impact level."
+              },
+              "notify_channel": {
+                "type": "string",
+                "description": "Alert destination."
+              },
+              "environment": {
+                "type": "string",
+                "description": "Where the incident occurred."
+              },
+              "page_oncall": {
+                "type": "boolean",
+                "description": "Whether to page on-call."
+              },
+              "started_at": {
+                "type": "string",
+                "description": "Incident start time."
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/incidents"
+          }
+        }
+      ],
+      "raw": "openapi: 3.0.3\ninfo:\n  title: Cloud Deploy & Incident Ops API\n  version: 2.1.0\n  description: Deployment, rollback, and incident response endpoints for production services.\nservers:\n  - url: https://ops.example.internal/v2\npaths:\n  /deployments:\n    post:\n      operationId: trigger_deployment\n      summary: Trigger deployment\n      description: Deploys a service build to a target environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - strategy\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service identifier.\n                environment:\n                  type: string\n                  description: Target environment.\n                image_tag:\n                  type: string\n                  description: Container image tag.\n                commit_sha:\n                  type: string\n                  description: Git commit hash.\n                strategy:\n                  type: string\n                  description: Rollout strategy.\n                replicas:\n                  type: integer\n                  description: Instance count.\n                memory_limit_mb:\n                  type: integer\n                  description: Memory limit per replica.\n                timeout_seconds:\n                  type: integer\n                  description: Deploy timeout.\n                scheduled_at:\n                  type: string\n                  description: Optional future deploy time.\n                health_check:\n                  type: object\n                  description: Probe configuration.\n                  required:\n                    - path\n                    - interval_seconds\n                    - expected_status\n                  additionalProperties: false\n                  properties:\n                    path:\n                      type: string\n                    interval_seconds:\n                      type: integer\n                    expected_status:\n                      type: integer\n  /rollbacks:\n    post:\n      operationId: rollback_release\n      summary: Roll back release\n      description: Reverts a service release in an environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - target_release\n                - rollback_mode\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service name.\n                environment:\n                  type: string\n                  description: Environment to revert.\n                target_release:\n                  type: string\n                  description: Release version to restore.\n                rollback_mode:\n                  type: string\n                  description: How to revert traffic.\n                reason:\n                  type: string\n                  description: Why the rollback is happening.\n                drain_seconds:\n                  type: integer\n                  description: Drain wait duration.\n  /incidents:\n    post:\n      operationId: create_incident\n      summary: Create incident\n      description: Opens an operational incident and notifies responders.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - title\n                - service\n                - severity\n                - notify_channel\n              additionalProperties: false\n              properties:\n                title:\n                  type: string\n                  description: Incident summary.\n                service:\n                  type: string\n                  description: Affected service.\n                severity:\n                  type: string\n                  description: Impact level.\n                notify_channel:\n                  type: string\n                  description: Alert destination.\n                environment:\n                  type: string\n                  description: Where the incident occurred.\n                page_oncall:\n                  type: boolean\n                  description: Whether to page on-call.\n                started_at:\n                  type: string\n                  description: Incident start time.\n"
+    },
+    "patchedSpec": {
+      "id": "deploy-ops-openapi",
+      "title": "Cloud Deploy & Incident Ops API",
+      "version": "2.1.0",
+      "description": "Deployment, rollback, and incident response endpoints for production services.",
+      "format": "openapi-yaml",
+      "tools": [
+        {
+          "name": "trigger_deployment",
+          "description": "Deploys a service build to a target environment.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "service",
+              "environment",
+              "strategy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Service identifier."
+              },
+              "environment": {
+                "type": "string",
+                "description": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "examples": [
+                  "prod"
+                ]
+              },
+              "image_tag": {
+                "type": "string",
+                "description": "Container image tag."
+              },
+              "commit_sha": {
+                "type": "string",
+                "description": "Git commit hash."
+              },
+              "strategy": {
+                "type": "string",
+                "description": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+                "enum": [
+                  "rolling",
+                  "canary",
+                  "blue_green"
+                ],
+                "examples": [
+                  "canary"
+                ]
+              },
+              "replicas": {
+                "type": "integer",
+                "description": "Instance count."
+              },
+              "memory_limit_mb": {
+                "type": "integer",
+                "description": "Memory limit per replica."
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "description": "Deploy timeout."
+              },
+              "scheduled_at": {
+                "type": "string",
+                "description": "Optional future deploy time."
+              },
+              "health_check": {
+                "type": "object",
+                "description": "Probe configuration.",
+                "required": [
+                  "path",
+                  "interval_seconds",
+                  "expected_status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "interval_seconds": {
+                    "type": "integer"
+                  },
+                  "expected_status": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/deployments"
+          }
+        },
+        {
+          "name": "rollback_release",
+          "description": "Reverts a service release in an environment.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "service",
+              "environment",
+              "target_release",
+              "rollback_mode"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Service name."
+              },
+              "environment": {
+                "type": "string",
+                "description": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "examples": [
+                  "prod"
+                ]
+              },
+              "target_release": {
+                "type": "string",
+                "description": "Release version to restore."
+              },
+              "rollback_mode": {
+                "type": "string",
+                "description": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+                "enum": [
+                  "immediate",
+                  "canary_drain",
+                  "blue_green_swap"
+                ],
+                "examples": [
+                  "immediate"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the rollback is happening."
+              },
+              "drain_seconds": {
+                "type": "integer",
+                "description": "Drain wait duration."
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/rollbacks"
+          }
+        },
+        {
+          "name": "create_incident",
+          "description": "Opens an operational incident and notifies responders.",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "title",
+              "service",
+              "severity",
+              "notify_channel"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Incident summary."
+              },
+              "service": {
+                "type": "string",
+                "description": "Affected service."
+              },
+              "severity": {
+                "type": "string",
+                "description": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+                "enum": [
+                  "sev1",
+                  "sev2",
+                  "sev3",
+                  "sev4"
+                ],
+                "examples": [
+                  "sev1"
+                ]
+              },
+              "notify_channel": {
+                "type": "string",
+                "description": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+                "pattern": "^#[a-z0-9-]+$",
+                "examples": [
+                  "#incidents-prod"
+                ]
+              },
+              "environment": {
+                "type": "string",
+                "description": "Where the incident occurred."
+              },
+              "page_oncall": {
+                "type": "boolean",
+                "description": "Whether to page on-call."
+              },
+              "started_at": {
+                "type": "string",
+                "description": "Incident start time."
+              }
+            }
+          },
+          "source": {
+            "method": "POST",
+            "path": "/incidents"
+          }
+        }
+      ],
+      "raw": "openapi: 3.0.3\ninfo:\n  title: Cloud Deploy & Incident Ops API\n  version: 2.1.0\n  description: Deployment, rollback, and incident response endpoints for production services.\nservers:\n  - url: https://ops.example.internal/v2\npaths:\n  /deployments:\n    post:\n      operationId: trigger_deployment\n      summary: Trigger deployment\n      description: Deploys a service build to a target environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - strategy\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service identifier.\n                environment:\n                  type: string\n                  description: Target environment.\n                image_tag:\n                  type: string\n                  description: Container image tag.\n                commit_sha:\n                  type: string\n                  description: Git commit hash.\n                strategy:\n                  type: string\n                  description: Rollout strategy.\n                replicas:\n                  type: integer\n                  description: Instance count.\n                memory_limit_mb:\n                  type: integer\n                  description: Memory limit per replica.\n                timeout_seconds:\n                  type: integer\n                  description: Deploy timeout.\n                scheduled_at:\n                  type: string\n                  description: Optional future deploy time.\n                health_check:\n                  type: object\n                  description: Probe configuration.\n                  required:\n                    - path\n                    - interval_seconds\n                    - expected_status\n                  additionalProperties: false\n                  properties:\n                    path:\n                      type: string\n                    interval_seconds:\n                      type: integer\n                    expected_status:\n                      type: integer\n  /rollbacks:\n    post:\n      operationId: rollback_release\n      summary: Roll back release\n      description: Reverts a service release in an environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - target_release\n                - rollback_mode\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service name.\n                environment:\n                  type: string\n                  description: Environment to revert.\n                target_release:\n                  type: string\n                  description: Release version to restore.\n                rollback_mode:\n                  type: string\n                  description: How to revert traffic.\n                reason:\n                  type: string\n                  description: Why the rollback is happening.\n                drain_seconds:\n                  type: integer\n                  description: Drain wait duration.\n  /incidents:\n    post:\n      operationId: create_incident\n      summary: Create incident\n      description: Opens an operational incident and notifies responders.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - title\n                - service\n                - severity\n                - notify_channel\n              additionalProperties: false\n              properties:\n                title:\n                  type: string\n                  description: Incident summary.\n                service:\n                  type: string\n                  description: Affected service.\n                severity:\n                  type: string\n                  description: Impact level.\n                notify_channel:\n                  type: string\n                  description: Alert destination.\n                environment:\n                  type: string\n                  description: Where the incident occurred.\n                page_oncall:\n                  type: boolean\n                  description: Whether to page on-call.\n                started_at:\n                  type: string\n                  description: Incident start time.\n"
+    },
+    "edits": [
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "environment",
+        "kind": "add_enum",
+        "after": [
+          "dev",
+          "staging",
+          "prod"
+        ],
+        "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "environment",
+        "kind": "add_example",
+        "after": [
+          "prod"
+        ],
+        "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "environment",
+        "kind": "clarify_description",
+        "before": "Target environment.",
+        "after": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+        "rationale": "Clarifies 'environment': Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "severity",
+        "kind": "add_enum",
+        "after": [
+          "sev1",
+          "sev2",
+          "sev3",
+          "sev4"
+        ],
+        "rationale": "Constrains 'severity' to exact backend enum values [sev1, sev2, sev3, sev4].",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "severity",
+        "kind": "add_example",
+        "after": [
+          "sev1"
+        ],
+        "rationale": "Adds concrete example \"sev1\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "severity",
+        "kind": "clarify_description",
+        "before": "Impact level.",
+        "after": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+        "rationale": "Clarifies 'severity': Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "add_enum",
+        "after": [
+          "dev",
+          "staging",
+          "prod"
+        ],
+        "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "add_example",
+        "after": [
+          "prod"
+        ],
+        "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "clarify_description",
+        "before": "Environment to revert.",
+        "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "rollback_mode",
+        "kind": "add_enum",
+        "after": [
+          "immediate",
+          "canary_drain",
+          "blue_green_swap"
+        ],
+        "rationale": "Constrains 'rollback_mode' to exact backend enum values [immediate, canary_drain, blue_green_swap].",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "rollback_mode",
+        "kind": "add_example",
+        "after": [
+          "immediate"
+        ],
+        "rationale": "Adds concrete example \"immediate\" to disambiguate input format.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "rollback_mode",
+        "kind": "clarify_description",
+        "before": "How to revert traffic.",
+        "after": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+        "rationale": "Clarifies 'rollback_mode': Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "notify_channel",
+        "kind": "add_pattern",
+        "after": "^#[a-z0-9-]+$",
+        "rationale": "Adds regex pattern /^#[a-z0-9-]+$/ for strict backend validation.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "notify_channel",
+        "kind": "add_example",
+        "after": [
+          "#incidents-prod"
+        ],
+        "rationale": "Adds concrete example \"#incidents-prod\" to disambiguate input format.",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "notify_channel",
+        "kind": "clarify_description",
+        "before": "Alert destination.",
+        "after": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+        "rationale": "Clarifies 'notify_channel': Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+        "triggeredByFailureCount": 2
+      },
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "strategy",
+        "kind": "add_enum",
+        "after": [
+          "rolling",
+          "canary",
+          "blue_green"
+        ],
+        "rationale": "Constrains 'strategy' to exact backend enum values [rolling, canary, blue_green].",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "strategy",
+        "kind": "add_example",
+        "after": [
+          "canary"
+        ],
+        "rationale": "Adds concrete example \"canary\" to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "trigger_deployment",
+        "parameter": "strategy",
+        "kind": "clarify_description",
+        "before": "Rollout strategy.",
+        "after": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+        "rationale": "Clarifies 'strategy': Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+        "triggeredByFailureCount": 1
+      }
+    ],
+    "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,11 +182,24 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n",
+    "safetyCheck": {
+      "validJsonSchema": true,
+      "requiredFieldsPreserved": true,
+      "typesPreserved": true,
+      "issues": []
+    }
+  },
+  "delta": {
+    "specId": "deploy-ops-openapi",
+    "specTitle": "Cloud Deploy & Incident Ops API",
+    "mode": "live",
+    "recordedAt": "2026-12-21T06:27:28.006Z",
+    "beforeOverallRate": 0.1,
+    "afterOverallRate": 1,
+    "overallDeltaPoints": 90,
+    "totalRegressions": 0,
+    "totalFixes": 9,
+    "perModel": [
+      {
+        "modelId": "qwen3.5:9b",
+        "beforeRate": 0.1,
+        "afterRate": 1,
+        "beforePassed": 1,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 90,
+        "regressions": [],
+        "fixes": [
+          "ops-01",
+          "ops-03",
+          "ops-04",
+          "ops-05",
+          "ops-06",
+          "ops-07",
+          "ops-08",
+          "ops-09",
+          "ops-10"
+        ]
+      }
+    ],
+    "patch": {
+      "originalSpec": {
+        "id": "deploy-ops-openapi",
+        "title": "Cloud Deploy & Incident Ops API",
+        "version": "2.1.0",
+        "description": "Deployment, rollback, and incident response endpoints for production services.",
+        "format": "openapi-yaml",
+        "tools": [
+          {
+            "name": "trigger_deployment",
+            "description": "Deploys a service build to a target environment.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "service",
+                "environment",
+                "strategy"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "description": "Service identifier."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Target environment."
+                },
+                "image_tag": {
+                  "type": "string",
+                  "description": "Container image tag."
+                },
+                "commit_sha": {
+                  "type": "string",
+                  "description": "Git commit hash."
+                },
+                "strategy": {
+                  "type": "string",
+                  "description": "Rollout strategy."
+                },
+                "replicas": {
+                  "type": "integer",
+                  "description": "Instance count."
+                },
+                "memory_limit_mb": {
+                  "type": "integer",
+                  "description": "Memory limit per replica."
+                },
+                "timeout_seconds": {
+                  "type": "integer",
+                  "description": "Deploy timeout."
+                },
+                "scheduled_at": {
+                  "type": "string",
+                  "description": "Optional future deploy time."
+                },
+                "health_check": {
+                  "type": "object",
+                  "description": "Probe configuration.",
+                  "required": [
+                    "path",
+                    "interval_seconds",
+                    "expected_status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "interval_seconds": {
+                      "type": "integer"
+                    },
+                    "expected_status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/deployments"
+            }
+          },
+          {
+            "name": "rollback_release",
+            "description": "Reverts a service release in an environment.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "service",
+                "environment",
+                "target_release",
+                "rollback_mode"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "description": "Service name."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Environment to revert."
+                },
+                "target_release": {
+                  "type": "string",
+                  "description": "Release version to restore."
+                },
+                "rollback_mode": {
+                  "type": "string",
+                  "description": "How to revert traffic."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why the rollback is happening."
+                },
+                "drain_seconds": {
+                  "type": "integer",
+                  "description": "Drain wait duration."
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/rollbacks"
+            }
+          },
+          {
+            "name": "create_incident",
+            "description": "Opens an operational incident and notifies responders.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "title",
+                "service",
+                "severity",
+                "notify_channel"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Incident summary."
+                },
+                "service": {
+                  "type": "string",
+                  "description": "Affected service."
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Impact level."
+                },
+                "notify_channel": {
+                  "type": "string",
+                  "description": "Alert destination."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Where the incident occurred."
+                },
+                "page_oncall": {
+                  "type": "boolean",
+                  "description": "Whether to page on-call."
+                },
+                "started_at": {
+                  "type": "string",
+                  "description": "Incident start time."
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/incidents"
+            }
+          }
+        ],
+        "raw": "openapi: 3.0.3\ninfo:\n  title: Cloud Deploy & Incident Ops API\n  version: 2.1.0\n  description: Deployment, rollback, and incident response endpoints for production services.\nservers:\n  - url: https://ops.example.internal/v2\npaths:\n  /deployments:\n    post:\n      operationId: trigger_deployment\n      summary: Trigger deployment\n      description: Deploys a service build to a target environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - strategy\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service identifier.\n                environment:\n                  type: string\n                  description: Target environment.\n                image_tag:\n                  type: string\n                  description: Container image tag.\n                commit_sha:\n                  type: string\n                  description: Git commit hash.\n                strategy:\n                  type: string\n                  description: Rollout strategy.\n                replicas:\n                  type: integer\n                  description: Instance count.\n                memory_limit_mb:\n                  type: integer\n                  description: Memory limit per replica.\n                timeout_seconds:\n                  type: integer\n                  description: Deploy timeout.\n                scheduled_at:\n                  type: string\n                  description: Optional future deploy time.\n                health_check:\n                  type: object\n                  description: Probe configuration.\n                  required:\n                    - path\n                    - interval_seconds\n                    - expected_status\n                  additionalProperties: false\n                  properties:\n                    path:\n                      type: string\n                    interval_seconds:\n                      type: integer\n                    expected_status:\n                      type: integer\n  /rollbacks:\n    post:\n      operationId: rollback_release\n      summary: Roll back release\n      description: Reverts a service release in an environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - target_release\n                - rollback_mode\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service name.\n                environment:\n                  type: string\n                  description: Environment to revert.\n                target_release:\n                  type: string\n                  description: Release version to restore.\n                rollback_mode:\n                  type: string\n                  description: How to revert traffic.\n                reason:\n                  type: string\n                  description: Why the rollback is happening.\n                drain_seconds:\n                  type: integer\n                  description: Drain wait duration.\n  /incidents:\n    post:\n      operationId: create_incident\n      summary: Create incident\n      description: Opens an operational incident and notifies responders.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - title\n                - service\n                - severity\n                - notify_channel\n              additionalProperties: false\n              properties:\n                title:\n                  type: string\n                  description: Incident summary.\n                service:\n                  type: string\n                  description: Affected service.\n                severity:\n                  type: string\n                  description: Impact level.\n                notify_channel:\n                  type: string\n                  description: Alert destination.\n                environment:\n                  type: string\n                  description: Where the incident occurred.\n                page_oncall:\n                  type: boolean\n                  description: Whether to page on-call.\n                started_at:\n                  type: string\n                  description: Incident start time.\n"
+      },
+      "patchedSpec": {
+        "id": "deploy-ops-openapi",
+        "title": "Cloud Deploy & Incident Ops API",
+        "version": "2.1.0",
+        "description": "Deployment, rollback, and incident response endpoints for production services.",
+        "format": "openapi-yaml",
+        "tools": [
+          {
+            "name": "trigger_deployment",
+            "description": "Deploys a service build to a target environment.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "service",
+                "environment",
+                "strategy"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "description": "Service identifier."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+                  "enum": [
+                    "dev",
+                    "staging",
+                    "prod"
+                  ],
+                  "examples": [
+                    "prod"
+                  ]
+                },
+                "image_tag": {
+                  "type": "string",
+                  "description": "Container image tag."
+                },
+                "commit_sha": {
+                  "type": "string",
+                  "description": "Git commit hash."
+                },
+                "strategy": {
+                  "type": "string",
+                  "description": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+                  "enum": [
+                    "rolling",
+                    "canary",
+                    "blue_green"
+                  ],
+                  "examples": [
+                    "canary"
+                  ]
+                },
+                "replicas": {
+                  "type": "integer",
+                  "description": "Instance count."
+                },
+                "memory_limit_mb": {
+                  "type": "integer",
+                  "description": "Memory limit per replica."
+                },
+                "timeout_seconds": {
+                  "type": "integer",
+                  "description": "Deploy timeout."
+                },
+                "scheduled_at": {
+                  "type": "string",
+                  "description": "Optional future deploy time."
+                },
+                "health_check": {
+                  "type": "object",
+                  "description": "Probe configuration.",
+                  "required": [
+                    "path",
+                    "interval_seconds",
+                    "expected_status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "interval_seconds": {
+                      "type": "integer"
+                    },
+                    "expected_status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/deployments"
+            }
+          },
+          {
+            "name": "rollback_release",
+            "description": "Reverts a service release in an environment.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "service",
+                "environment",
+                "target_release",
+                "rollback_mode"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "description": "Service name."
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+                  "enum": [
+                    "dev",
+                    "staging",
+                    "prod"
+                  ],
+                  "examples": [
+                    "prod"
+                  ]
+                },
+                "target_release": {
+                  "type": "string",
+                  "description": "Release version to restore."
+                },
+                "rollback_mode": {
+                  "type": "string",
+                  "description": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+                  "enum": [
+                    "immediate",
+                    "canary_drain",
+                    "blue_green_swap"
+                  ],
+                  "examples": [
+                    "immediate"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why the rollback is happening."
+                },
+                "drain_seconds": {
+                  "type": "integer",
+                  "description": "Drain wait duration."
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/rollbacks"
+            }
+          },
+          {
+            "name": "create_incident",
+            "description": "Opens an operational incident and notifies responders.",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "title",
+                "service",
+                "severity",
+                "notify_channel"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Incident summary."
+                },
+                "service": {
+                  "type": "string",
+                  "description": "Affected service."
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+                  "enum": [
+                    "sev1",
+                    "sev2",
+                    "sev3",
+                    "sev4"
+                  ],
+                  "examples": [
+                    "sev1"
+                  ]
+                },
+                "notify_channel": {
+                  "type": "string",
+                  "description": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+                  "pattern": "^#[a-z0-9-]+$",
+                  "examples": [
+                    "#incidents-prod"
+                  ]
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Where the incident occurred."
+                },
+                "page_oncall": {
+                  "type": "boolean",
+                  "description": "Whether to page on-call."
+                },
+                "started_at": {
+                  "type": "string",
+                  "description": "Incident start time."
+                }
+              }
+            },
+            "source": {
+              "method": "POST",
+              "path": "/incidents"
+            }
+          }
+        ],
+        "raw": "openapi: 3.0.3\ninfo:\n  title: Cloud Deploy & Incident Ops API\n  version: 2.1.0\n  description: Deployment, rollback, and incident response endpoints for production services.\nservers:\n  - url: https://ops.example.internal/v2\npaths:\n  /deployments:\n    post:\n      operationId: trigger_deployment\n      summary: Trigger deployment\n      description: Deploys a service build to a target environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - strategy\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service identifier.\n                environment:\n                  type: string\n                  description: Target environment.\n                image_tag:\n                  type: string\n                  description: Container image tag.\n                commit_sha:\n                  type: string\n                  description: Git commit hash.\n                strategy:\n                  type: string\n                  description: Rollout strategy.\n                replicas:\n                  type: integer\n                  description: Instance count.\n                memory_limit_mb:\n                  type: integer\n                  description: Memory limit per replica.\n                timeout_seconds:\n                  type: integer\n                  description: Deploy timeout.\n                scheduled_at:\n                  type: string\n                  description: Optional future deploy time.\n                health_check:\n                  type: object\n                  description: Probe configuration.\n                  required:\n                    - path\n                    - interval_seconds\n                    - expected_status\n                  additionalProperties: false\n                  properties:\n                    path:\n                      type: string\n                    interval_seconds:\n                      type: integer\n                    expected_status:\n                      type: integer\n  /rollbacks:\n    post:\n      operationId: rollback_release\n      summary: Roll back release\n      description: Reverts a service release in an environment.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - service\n                - environment\n                - target_release\n                - rollback_mode\n              additionalProperties: false\n              properties:\n                service:\n                  type: string\n                  description: Service name.\n                environment:\n                  type: string\n                  description: Environment to revert.\n                target_release:\n                  type: string\n                  description: Release version to restore.\n                rollback_mode:\n                  type: string\n                  description: How to revert traffic.\n                reason:\n                  type: string\n                  description: Why the rollback is happening.\n                drain_seconds:\n                  type: integer\n                  description: Drain wait duration.\n  /incidents:\n    post:\n      operationId: create_incident\n      summary: Create incident\n      description: Opens an operational incident and notifies responders.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required:\n                - title\n                - service\n                - severity\n                - notify_channel\n              additionalProperties: false\n              properties:\n                title:\n                  type: string\n                  description: Incident summary.\n                service:\n                  type: string\n                  description: Affected service.\n                severity:\n                  type: string\n                  description: Impact level.\n                notify_channel:\n                  type: string\n                  description: Alert destination.\n                environment:\n                  type: string\n                  description: Where the incident occurred.\n                page_oncall:\n                  type: boolean\n                  description: Whether to page on-call.\n                started_at:\n                  type: string\n                  description: Incident start time.\n"
+      },
+      "edits": [
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "environment",
+          "kind": "add_enum",
+          "after": [
+            "dev",
+            "staging",
+            "prod"
+          ],
+          "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "environment",
+          "kind": "add_example",
+          "after": [
+            "prod"
+          ],
+          "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "environment",
+          "kind": "clarify_description",
+          "before": "Target environment.",
+          "after": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+          "rationale": "Clarifies 'environment': Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "severity",
+          "kind": "add_enum",
+          "after": [
+            "sev1",
+            "sev2",
+            "sev3",
+            "sev4"
+          ],
+          "rationale": "Constrains 'severity' to exact backend enum values [sev1, sev2, sev3, sev4].",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "severity",
+          "kind": "add_example",
+          "after": [
+            "sev1"
+          ],
+          "rationale": "Adds concrete example \"sev1\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "severity",
+          "kind": "clarify_description",
+          "before": "Impact level.",
+          "after": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+          "rationale": "Clarifies 'severity': Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "add_enum",
+          "after": [
+            "dev",
+            "staging",
+            "prod"
+          ],
+          "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "add_example",
+          "after": [
+            "prod"
+          ],
+          "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "clarify_description",
+          "before": "Environment to revert.",
+          "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "rollback_mode",
+          "kind": "add_enum",
+          "after": [
+            "immediate",
+            "canary_drain",
+            "blue_green_swap"
+          ],
+          "rationale": "Constrains 'rollback_mode' to exact backend enum values [immediate, canary_drain, blue_green_swap].",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "rollback_mode",
+          "kind": "add_example",
+          "after": [
+            "immediate"
+          ],
+          "rationale": "Adds concrete example \"immediate\" to disambiguate input format.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "rollback_mode",
+          "kind": "clarify_description",
+          "before": "How to revert traffic.",
+          "after": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+          "rationale": "Clarifies 'rollback_mode': Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "notify_channel",
+          "kind": "add_pattern",
+          "after": "^#[a-z0-9-]+$",
+          "rationale": "Adds regex pattern /^#[a-z0-9-]+$/ for strict backend validation.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "notify_channel",
+          "kind": "add_example",
+          "after": [
+            "#incidents-prod"
+          ],
+          "rationale": "Adds concrete example \"#incidents-prod\" to disambiguate input format.",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "notify_channel",
+          "kind": "clarify_description",
+          "before": "Alert destination.",
+          "after": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+          "rationale": "Clarifies 'notify_channel': Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+          "triggeredByFailureCount": 2
+        },
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "strategy",
+          "kind": "add_enum",
+          "after": [
+            "rolling",
+            "canary",
+            "blue_green"
+          ],
+          "rationale": "Constrains 'strategy' to exact backend enum values [rolling, canary, blue_green].",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "strategy",
+          "kind": "add_example",
+          "after": [
+            "canary"
+          ],
+          "rationale": "Adds concrete example \"canary\" to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "trigger_deployment",
+          "parameter": "strategy",
+          "kind": "clarify_description",
+          "before": "Rollout strategy.",
+          "after": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+          "rationale": "Clarifies 'strategy': Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+          "triggeredByFailureCount": 1
+        }
+      ],
+      "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,11 +182,24 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n",
+      "safetyCheck": {
+        "validJsonSchema": true,
+        "requiredFieldsPreserved": true,
+        "typesPreserved": true,
+        "issues": []
+      }
+    }
+  }
+}

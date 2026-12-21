@@ -9,6 +9,7 @@ describe("generateTasksForSpec", () => {
     ["billing-openapi", "specs/billing-openapi.yaml"],
     ["github-mcp", "specs/github-mcp.json"],
     ["calendar-booking", "specs/calendar-booking.json"],
+    ["deploy-ops-openapi", "specs/deploy-ops-openapi.yaml"],
   ])("returns 10 deterministic edge-case tasks for %s", (id, relPath) => {
     const raw = fs.readFileSync(path.join(process.cwd(), relPath), "utf-8");
     const spec = parseToolSpec(raw, id);

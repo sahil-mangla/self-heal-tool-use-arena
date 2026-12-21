@@ -16,6 +16,7 @@ const SPEC_FILES: Record<string, string> = {
   "billing-openapi": "specs/billing-openapi.yaml",
   "github-mcp": "specs/github-mcp.json",
   "calendar-booking": "specs/calendar-booking.json",
+  "deploy-ops-openapi": "specs/deploy-ops-openapi.yaml",
 };
 
 function readArg(flag: string): string | undefined {

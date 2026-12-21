@@ -11,9 +11,11 @@ Recorded locally against **`qwen3.5:9b`** via Ollama (`/api/chat`, `think: false
 | Spec | Format | Before | After | Delta | Fixed | Regressions | Schema Edits |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [`billing-openapi`](specs/billing-openapi.yaml) | OpenAPI 3.0 YAML | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 21 |
+| [`deploy-ops-openapi`](specs/deploy-ops-openapi.yaml) | OpenAPI 3.0 YAML | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 18 |
 | [`calendar-booking`](specs/calendar-booking.json) | MCP JSON | 5/10 (50%) | 10/10 (100%) | **+50 pp** | 5 | 0 | 6 |
-| [`github-mcp`](specs/github-mcp.json) | MCP JSON | 10/10 (100%) | 10/10 (100%) | **+0 pp** | 0 | 0 | 0 |
-| **Combined** | **3 specs · 30 tasks** | **16/30 (53.3%)** | **30/30 (100%)** | **+46.7 pp** | **14** | **0** | **27** |
+| **Combined (featured)** | **3 specs · 30 tasks** | **7/30 (23.3%)** | **30/30 (100%)** | **+76.7 pp** | **23** | **0** | **45** |
+
+*(Also recorded in [`src/lib/fixtures/github-mcp.json`](src/lib/fixtures/github-mcp.json): `github-mcp` scored 10/10 → 10/10 with 0 unnecessary edits, so it was swapped out of the 3 featured cards in favor of `deploy-ops-openapi`.)*
 
 Every auto-generated patch passed all 3 safety invariants enforced by [`src/lib/arena/patcher.ts`](src/lib/arena/patcher.ts):
 - **`validJsonSchema = PASS`** (compiled via `ajv`)

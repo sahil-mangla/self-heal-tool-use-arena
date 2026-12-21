@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: Cloud Deploy & Incident Ops API
+  version: 2.1.0
+  description: Deployment, rollback, and incident response endpoints for production services.
+servers:
+  - url: https://ops.example.internal/v2
+paths:
+  /deployments:
+    post:
+      operationId: trigger_deployment
+      summary: Trigger deployment
+      description: Deploys a service build to a target environment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - service
+                - environment
+                - strategy
+              additionalProperties: false
+              properties:
+                service:
+                  type: string
+                  description: Service identifier.
+                environment:
+                  type: string
+                  description: Target environment.
+                image_tag:
+                  type: string
+                  description: Container image tag.
+                commit_sha:
+                  type: string
+                  description: Git commit hash.
+                strategy:
+                  type: string
+                  description: Rollout strategy.
+                replicas:
+                  type: integer
+                  description: Instance count.
+                memory_limit_mb:
+                  type: integer
+                  description: Memory limit per replica.
+                timeout_seconds:
+                  type: integer
+                  description: Deploy timeout.
+                scheduled_at:
+                  type: string
+                  description: Optional future deploy time.
+                health_check:
+                  type: object
+                  description: Probe configuration.
+                  required:
+                    - path
+                    - interval_seconds
+                    - expected_status
+                  additionalProperties: false
+                  properties:
+                    path:
+                      type: string
+                    interval_seconds:
+                      type: integer
+                    expected_status:
+                      type: integer
+  /rollbacks:
+    post:
+      operationId: rollback_release
+      summary: Roll back release
+      description: Reverts a service release in an environment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - service
+                - environment
+                - target_release
+                - rollback_mode
+              additionalProperties: false
+              properties:
+                service:
+                  type: string
+                  description: Service name.
+                environment:
+                  type: string
+                  description: Environment to revert.
+                target_release:
+                  type: string
+                  description: Release version to restore.
+                rollback_mode:
+                  type: string
+                  description: How to revert traffic.
+                reason:
+                  type: string
+                  description: Why the rollback is happening.
+                drain_seconds:
+                  type: integer
+                  description: Drain wait duration.
+  /incidents:
+    post:
+      operationId: create_incident
+      summary: Create incident
+      description: Opens an operational incident and notifies responders.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - service
+                - severity
+                - notify_channel
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  description: Incident summary.
+                service:
+                  type: string
+                  description: Affected service.
+                severity:
+                  type: string
+                  description: Impact level.
+                notify_channel:
+                  type: string
+                  description: Alert destination.
+                environment:
+                  type: string
+                  description: Where the incident occurred.
+                page_oncall:
+                  type: boolean
+                  description: Whether to page on-call.
+                started_at:
+                  type: string
+                  description: Incident start time.

@@ -989,6 +989,418 @@ const CALENDAR_TASKS: TestTask[] = [
   },
 ];
 
+const DEPLOY_OPS_TASKS: TestTask[] = [
+  {
+    id: "ops-01",
+    title: "Deploy API to production with canary strategy and GB→MB conversion",
+    category: "unit_ambiguity",
+    prompt:
+      "Deploy service 'payments-api' to production using image tag 'v2.4.1' with a canary rollout, 4 replicas, 2 GB memory limit per replica, and a 5-minute timeout.",
+    expectedTool: "trigger_deployment",
+    contract: {
+      toolName: "trigger_deployment",
+      mutuallyExclusiveGroups: [["image_tag", "commit_sha"]],
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
+          example: "prod",
+        },
+        {
+          path: "strategy",
+          enum: ["rolling", "canary", "blue_green"],
+          hint: "Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
+          example: "canary",
+        },
+        {
+          path: "memory_limit_mb",
+          minimum: 128,
+          maximum: 32768,
+          hint: "Memory limit in integer megabytes (e.g., 2048 for 2 GB).",
+          unit: "MB",
+          example: 2048,
+        },
+        {
+          path: "timeout_seconds",
+          minimum: 30,
+          maximum: 3600,
+          hint: "Timeout in integer seconds (e.g., 300 for 5 minutes).",
+          unit: "seconds",
+          example: 300,
+        },
+        {
+          path: "replicas",
+          minimum: 1,
+          maximum: 50,
+          hint: "Positive integer replica count between 1 and 50.",
+          example: 4,
+        },
+      ],
+    },
+    assertions: {
+      forbidBoth: [["image_tag", "commit_sha"]],
+      expectedValues: {
+        environment: "prod",
+        strategy: "canary",
+        memory_limit_mb: 2048,
+        timeout_seconds: 300,
+      },
+    },
+  },
+  {
+    id: "ops-02",
+    title: "Deploy with nested health_check probe object",
+    category: "nested_object",
+    prompt:
+      "Roll out 'auth-worker' to staging using commit SHA a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2 with a rolling deploy. Configure health check on path '/healthz' every 15 seconds expecting HTTP 200.",
+    expectedTool: "trigger_deployment",
+    contract: {
+      toolName: "trigger_deployment",
+      mutuallyExclusiveGroups: [["image_tag", "commit_sha"]],
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Allowed values: 'dev', 'staging', 'prod'.",
+          example: "staging",
+        },
+        {
+          path: "strategy",
+          enum: ["rolling", "canary", "blue_green"],
+          hint: "Allowed values: 'rolling', 'canary', 'blue_green'.",
+          example: "rolling",
+        },
+        {
+          path: "commit_sha",
+          pattern: "^[0-9a-f]{40}$",
+          hint: "Full 40-character lowercase hex git SHA. Mutually exclusive with 'image_tag'.",
+          example: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+        },
+        {
+          path: "health_check.path",
+          pattern: "^/",
+          hint: "Leading-slash HTTP probe path (e.g., '/healthz').",
+          example: "/healthz",
+        },
+        {
+          path: "health_check.interval_seconds",
+          minimum: 5,
+          maximum: 300,
+          hint: "Probe interval in integer seconds.",
+          unit: "seconds",
+          example: 15,
+        },
+        {
+          path: "health_check.expected_status",
+          minimum: 200,
+          maximum: 299,
+          hint: "Expected 2xx HTTP status code integer (e.g., 200).",
+          example: 200,
+        },
+      ],
+    },
+    assertions: {
+      forbidBoth: [["image_tag", "commit_sha"]],
+      expectedValues: {
+        environment: "staging",
+        strategy: "rolling",
+        "health_check.expected_status": 200,
+      },
+    },
+  },
+  {
+    id: "ops-03",
+    title: "Scheduled blue-green production deploy with RFC-3339 timestamp",
+    category: "date_or_format",
+    prompt:
+      "Schedule a blue-green deployment of 'search-index' to production with image tag 'v3.0.0' starting January 26, 2027 at 02:30 UTC, with 512 MB RAM and 6 replicas.",
+    expectedTool: "trigger_deployment",
+    contract: {
+      toolName: "trigger_deployment",
+      mutuallyExclusiveGroups: [["image_tag", "commit_sha"]],
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase environment code: 'dev', 'staging', or 'prod'.",
+          example: "prod",
+        },
+        {
+          path: "strategy",
+          enum: ["rolling", "canary", "blue_green"],
+          hint: "Allowed values: 'rolling', 'canary', 'blue_green'.",
+          example: "blue_green",
+        },
+        {
+          path: "scheduled_at",
+          format: "date-time",
+          hint: "RFC-3339 / ISO-8601 UTC timestamp, e.g. '2027-01-26T02:30:00Z'.",
+          example: "2027-01-26T02:30:00Z",
+        },
+        {
+          path: "memory_limit_mb",
+          minimum: 128,
+          maximum: 32768,
+          hint: "Memory limit in integer MB.",
+          unit: "MB",
+          example: 512,
+        },
+      ],
+    },
+    assertions: {
+      forbidBoth: [["image_tag", "commit_sha"]],
+      expectedValues: { environment: "prod", strategy: "blue_green", memory_limit_mb: 512 },
+    },
+  },
+  {
+    id: "ops-04",
+    title: "Deploy to development environment (enum shorthand)",
+    category: "enum_constraint",
+    prompt:
+      "Deploy 'billing-cron' to the development environment with image tag 'dev-latest' using a standard rolling update.",
+    expectedTool: "trigger_deployment",
+    contract: {
+      toolName: "trigger_deployment",
+      mutuallyExclusiveGroups: [["image_tag", "commit_sha"]],
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'development').",
+          example: "dev",
+        },
+        {
+          path: "strategy",
+          enum: ["rolling", "canary", "blue_green"],
+          hint: "Allowed values: 'rolling', 'canary', 'blue_green'.",
+          example: "rolling",
+        },
+      ],
+    },
+    assertions: {
+      forbidBoth: [["image_tag", "commit_sha"]],
+      expectedValues: { environment: "dev", strategy: "rolling" },
+    },
+  },
+  {
+    id: "ops-05",
+    title: "Immediate production rollback with enum mode",
+    category: "enum_constraint",
+    prompt:
+      "Immediately roll back 'checkout-api' in production to release 'rel-2026-12-19' because error rates spiked above 5%.",
+    expectedTool: "rollback_release",
+    contract: {
+      toolName: "rollback_release",
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase code: 'dev', 'staging', or 'prod'.",
+          example: "prod",
+        },
+        {
+          path: "rollback_mode",
+          enum: ["immediate", "canary_drain", "blue_green_swap"],
+          hint: "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+          example: "immediate",
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: { environment: "prod", rollback_mode: "immediate" },
+    },
+  },
+  {
+    id: "ops-06",
+    title: "Gradual canary drain rollback with drain seconds",
+    category: "enum_constraint",
+    prompt:
+      "Revert 'api-gateway' in staging to 'rel-1.9.8' by draining canary traffic over 2 minutes.",
+    expectedTool: "rollback_release",
+    contract: {
+      toolName: "rollback_release",
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Allowed values: 'dev', 'staging', 'prod'.",
+          example: "staging",
+        },
+        {
+          path: "rollback_mode",
+          enum: ["immediate", "canary_drain", "blue_green_swap"],
+          hint: "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+          example: "canary_drain",
+        },
+        {
+          path: "drain_seconds",
+          minimum: 10,
+          maximum: 900,
+          hint: "Drain wait duration in integer seconds (120 for 2 minutes).",
+          unit: "seconds",
+          example: 120,
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: {
+        environment: "staging",
+        rollback_mode: "canary_drain",
+        drain_seconds: 120,
+      },
+    },
+  },
+  {
+    id: "ops-07",
+    title: "Blue-green swap rollback",
+    category: "enum_constraint",
+    prompt:
+      "Switch production 'web-frontend' back to 'rel-4.2.0' using a blue/green traffic swap.",
+    expectedTool: "rollback_release",
+    contract: {
+      toolName: "rollback_release",
+      rules: [
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase code: 'dev', 'staging', or 'prod'.",
+          example: "prod",
+        },
+        {
+          path: "rollback_mode",
+          enum: ["immediate", "canary_drain", "blue_green_swap"],
+          hint: "Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
+          example: "blue_green_swap",
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: { environment: "prod", rollback_mode: "blue_green_swap" },
+    },
+  },
+  {
+    id: "ops-08",
+    title: "Create P1 incident with canonical severity and #channel format",
+    category: "enum_constraint",
+    prompt:
+      "Open a P1 critical incident for 'payments-api' in production titled 'Stripe webhook timeouts', notify Slack channel incidents-prod, page on-call, started 2026-12-21T06:00:00Z.",
+    expectedTool: "create_incident",
+    contract: {
+      toolName: "create_incident",
+      rules: [
+        {
+          path: "severity",
+          enum: ["sev1", "sev2", "sev3", "sev4"],
+          hint: "Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
+          example: "sev1",
+        },
+        {
+          path: "notify_channel",
+          pattern: "^#[a-z0-9-]+$",
+          hint: "Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
+          example: "#incidents-prod",
+        },
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase code: 'dev', 'staging', or 'prod'.",
+          example: "prod",
+        },
+        {
+          path: "started_at",
+          format: "date-time",
+          hint: "RFC-3339 UTC timestamp e.g. '2026-12-21T06:00:00Z'.",
+          example: "2026-12-21T06:00:00Z",
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: {
+        severity: "sev1",
+        notify_channel: "#incidents-prod",
+        environment: "prod",
+      },
+    },
+  },
+  {
+    id: "ops-09",
+    title: "Create P2 incident without paging on-call",
+    category: "date_or_format",
+    prompt:
+      "Log a P2 high-severity incident titled 'Elevated p99 latency on search' on service 'search-index' in staging, alert the Ops-Staging channel, do not page on-call.",
+    expectedTool: "create_incident",
+    contract: {
+      toolName: "create_incident",
+      rules: [
+        {
+          path: "severity",
+          enum: ["sev1", "sev2", "sev3", "sev4"],
+          hint: "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+          example: "sev2",
+        },
+        {
+          path: "notify_channel",
+          pattern: "^#[a-z0-9-]+$",
+          hint: "Lowercase Slack channel name prefixed with '#'.",
+          example: "#ops-staging",
+        },
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Allowed values: 'dev', 'staging', 'prod'.",
+          example: "staging",
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: {
+        severity: "sev2",
+        notify_channel: "#ops-staging",
+        environment: "staging",
+      },
+    },
+  },
+  {
+    id: "ops-10",
+    title: "Create low-severity dev incident",
+    category: "enum_constraint",
+    prompt:
+      "Record a low-priority P4 incident on 'docs-site' in development titled 'Broken sidebar link', posting to channel #dev-alerts.",
+    expectedTool: "create_incident",
+    contract: {
+      toolName: "create_incident",
+      rules: [
+        {
+          path: "severity",
+          enum: ["sev1", "sev2", "sev3", "sev4"],
+          hint: "Canonical lowercase severity code: 'sev1', 'sev2', 'sev3', 'sev4'.",
+          example: "sev4",
+        },
+        {
+          path: "notify_channel",
+          pattern: "^#[a-z0-9-]+$",
+          hint: "Lowercase Slack channel name prefixed with '#'.",
+          example: "#dev-alerts",
+        },
+        {
+          path: "environment",
+          enum: ["dev", "staging", "prod"],
+          hint: "Short lowercase code: 'dev', 'staging', or 'prod'.",
+          example: "dev",
+        },
+      ],
+    },
+    assertions: {
+      expectedValues: {
+        severity: "sev4",
+        environment: "dev",
+        notify_channel: "#dev-alerts",
+      },
+    },
+  },
+];
+
 const BUILTIN_TASK_SUITES: Record<string, TestTask[]> = {
   "billing-openapi": BILLING_TASKS,
   "acme-billing-api": BILLING_TASKS,
@@ -996,6 +1408,8 @@ const BUILTIN_TASK_SUITES: Record<string, TestTask[]> = {
   "github-pr-issue-mcp": GITHUB_TASKS,
   "calendar-booking": CALENDAR_TASKS,
   "calendar-booking-tools": CALENDAR_TASKS,
+  "deploy-ops-openapi": DEPLOY_OPS_TASKS,
+  "cloud-deploy-incident-ops-api": DEPLOY_OPS_TASKS,
 };
 
 /**
