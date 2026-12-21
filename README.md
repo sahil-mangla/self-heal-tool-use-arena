@@ -4,6 +4,10 @@ Zero-login benchmark arena that runs messy **OpenAPI 3.x** and **MCP tool schema
 
 No auth. No database. No fabricated metrics — replay fixtures are checked directly into `src/lib/fixtures/` from real recorded runs.
 
+**[Live Demo → self-heal-tool-use-arena.vercel.app](https://self-heal-tool-use-arena.vercel.app)**
+
+![Self-Healing Tool-Use Arena 20-second demo](demo-20s.gif)
+
 ## Real Recorded Benchmark Results
 
 Every replay fixture checked into `src/lib/fixtures/` comes from a real run (`temperature: 0`, strict `ajv` + contract validation, zero fabricated metrics, zero HTTP/API errors):
