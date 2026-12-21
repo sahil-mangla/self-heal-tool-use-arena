@@ -35,8 +35,13 @@ function getCredentials(): ProviderCredentials {
   };
 }
 
+function shortModelId(fullModel: string): string {
+  const afterSlash = fullModel.includes("/") ? fullModel.split("/").pop()! : fullModel;
+  return afterSlash.replace(/:free$/, "");
+}
+
 function resolveModels(): ModelConfig[] {
-  const provider = readArg("--provider");
+  const provider = readArg("--provider") ?? "openrouter";
   const modelsArg = readArg("--models");
 
   if (provider === "ollama") {
@@ -52,12 +57,26 @@ function resolveModels(): ModelConfig[] {
     }));
   }
 
+  if (provider === "openrouter" && modelsArg) {
+    const names = modelsArg
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return names.map((full) => ({
+      id: shortModelId(full),
+      label: shortModelId(full),
+      provider: "openrouter",
+      model: full,
+    }));
+  }
+
   return DEFAULT_MODELS;
 }
 
 async function main(): Promise<void> {
   const specArg = readArg("--spec") ?? "billing-openapi";
   const provider = readArg("--provider") ?? "openrouter";
+  const delayMs = Number(readArg("--delay-ms") ?? "0") || 0;
   const recordFixture = process.argv.includes("--record");
   const dryRun = process.argv.includes("--dry-run");
   const models = resolveModels();
@@ -107,6 +126,7 @@ async function main(): Promise<void> {
     models,
     credentials: creds,
     phase: "before",
+    delayMs,
     onTrace: (t) => {
       console.log(
         `  [${t.passed ? "PASS" : "FAIL"}] ${t.taskId} | ${t.modelId}${t.passed ? "" : ` (${t.issues.map((i) => `${i.mode}:${i.parameter}`).join(", ")})`}`,
@@ -128,6 +148,7 @@ async function main(): Promise<void> {
     models,
     credentials: creds,
     phase: "after",
+    delayMs,
     onTrace: (t) => {
       console.log(
         `  [${t.passed ? "PASS" : "FAIL"}] ${t.taskId} | ${t.modelId}${t.passed ? "" : ` (${t.issues.map((i) => `${i.mode}:${i.parameter}`).join(", ")})`}`,

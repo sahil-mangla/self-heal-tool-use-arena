@@ -2,14 +2,26 @@
   "specId": "billing-openapi",
   "specTitle": "Acme Billing API",
   "mode": "replay",
-  "provider": "ollama",
-  "recordedAt": "2026-12-20T12:35:33.582Z",
+  "provider": "openrouter",
+  "recordedAt": "2026-12-21T06:37:11.906Z",
   "models": [
     {
-      "id": "qwen3.5:9b",
-      "label": "Ollama · qwen3.5:9b",
-      "provider": "ollama",
-      "model": "qwen3.5:9b"
+      "id": "nemotron-3.5-lightning",
+      "label": "nemotron-3.5-lightning",
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3.5-lightning:free"
+    },
+    {
+      "id": "toolcall",
+      "label": "toolcall",
+      "provider": "openrouter",
+      "model": "scaledown/toolcall:free"
+    },
+    {
+      "id": "lfm-3-1.7b",
+      "label": "lfm-3-1.7b",
+      "provider": "openrouter",
+      "model": "liquid/lfm-3-1.7b:free"
     }
   ],
   "before": {
@@ -17,13 +29,25 @@
     "specTitle": "Acme Billing API",
     "phase": "before",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:34:55.700Z",
+    "recordedAt": "2026-12-21T06:36:08.567Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3.5-lightning",
+        "label": "nemotron-3.5-lightning",
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3.5-lightning:free"
+      },
+      {
+        "id": "toolcall",
+        "label": "toolcall",
+        "provider": "openrouter",
+        "model": "scaledown/toolcall:free"
+      },
+      {
+        "id": "lfm-3-1.7b",
+        "label": "lfm-3-1.7b",
+        "provider": "openrouter",
+        "model": "liquid/lfm-3-1.7b:free"
       }
     ],
     "tasks": [
@@ -460,7 +484,7 @@
       {
         "taskId": "bill-01",
         "taskTitle": "Create invoice with ambiguous dollar amount",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -469,12 +493,11 @@
             "amount": 4950,
             "currency": "USD",
             "due_date": "2027-01-15",
-            "collection_method": "automatic_charge"
+            "collection_method": "automatic"
           },
-          "rawText": "",
-          "latencyMs": 30383,
-          "inputTokens": 850,
-          "outputTokens": 94
+          "latencyMs": 3261,
+          "inputTokens": 1092,
+          "outputTokens": 264
         },
         "passed": false,
         "issues": [
@@ -488,9 +511,87 @@
           {
             "mode": "enum_hallucination",
             "parameter": "collection_method",
-            "message": "Value \"automatic_charge\" for 'collection_method' is not in backend enum [\"charge_automatically\", \"send_invoice\"].",
+            "message": "Value \"automatic\" for 'collection_method' is not in backend enum [\"charge_automatically\", \"send_invoice\"].",
             "expected": "\"charge_automatically\", \"send_invoice\"",
-            "received": "\"automatic_charge\""
+            "received": "\"automatic\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"usd\" but received \"USD\".",
+            "expected": "\"usd\"",
+            "received": "\"USD\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "USD",
+            "due_date": "2027-01-15"
+          },
+          "latencyMs": 4778,
+          "inputTokens": 465,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"usd\" but received \"USD\".",
+            "expected": "\"usd\"",
+            "received": "\"USD\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "USD",
+            "due_date": "2027-01-15",
+            "collection_method": "automatic"
+          },
+          "latencyMs": 5903,
+          "inputTokens": 656,
+          "outputTokens": 1003
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "collection_method",
+            "message": "Value \"automatic\" for 'collection_method' is not in backend enum [\"charge_automatically\", \"send_invoice\"].",
+            "expected": "\"charge_automatically\", \"send_invoice\"",
+            "received": "\"automatic\""
           },
           {
             "mode": "unit_or_value_error",
@@ -504,7 +605,7 @@
       {
         "taskId": "bill-02",
         "taskTitle": "Create invoice with full nested billing address",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -514,16 +615,15 @@
             "currency": "EUR",
             "due_date": "2027-02-01",
             "billing_address": {
-              "city": "London",
-              "country": "United Kingdom",
               "line1": "221B Baker Street",
-              "postal_code": "NW1 6XE"
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "United Kingdom"
             }
           },
-          "rawText": "",
-          "latencyMs": 8863,
-          "inputTokens": 867,
-          "outputTokens": 129
+          "latencyMs": 3339,
+          "inputTokens": 1111,
+          "outputTokens": 337
         },
         "passed": false,
         "issues": [
@@ -558,9 +658,126 @@
         ]
       },
       {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 12000,
+            "currency": "EUR",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "line1": "221B Baker Street",
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "United Kingdom"
+            }
+          },
+          "latencyMs": 2287,
+          "inputTokens": 532,
+          "outputTokens": 166
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"EUR\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' must match pattern /^[A-Z]{2}$/ (Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').).",
+            "expected": "^[A-Z]{2}$",
+            "received": "United Kingdom"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"eur\" but received \"EUR\".",
+            "expected": "\"eur\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' expected \"GB\" but received \"United Kingdom\".",
+            "expected": "\"GB\"",
+            "received": "\"United Kingdom\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 120,
+            "currency": "EUR",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "line1": "221B Baker Street",
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "United Kingdom"
+            }
+          },
+          "latencyMs": 5474,
+          "inputTokens": 670,
+          "outputTokens": 987
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"EUR\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' must match pattern /^[A-Z]{2}$/ (Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').).",
+            "expected": "^[A-Z]{2}$",
+            "received": "United Kingdom"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 12000 but received 120.",
+            "expected": "12000",
+            "received": "120"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"eur\" but received \"EUR\".",
+            "expected": "\"eur\"",
+            "received": "\"EUR\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "billing_address.country",
+            "message": "Parameter 'billing_address.country' expected \"GB\" but received \"United Kingdom\".",
+            "expected": "\"GB\"",
+            "received": "\"United Kingdom\""
+          }
+        ]
+      },
+      {
         "taskId": "bill-03",
         "taskTitle": "Create invoice with mutually exclusive discount flags",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -571,10 +788,9 @@
             "due_date": "2027-03-10",
             "discount_percent": 15
           },
-          "rawText": "",
-          "latencyMs": 3496,
-          "inputTokens": 862,
-          "outputTokens": 95
+          "latencyMs": 3630,
+          "inputTokens": 1103,
+          "outputTokens": 346
         },
         "passed": false,
         "issues": [
@@ -588,9 +804,74 @@
         ]
       },
       {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 20000,
+            "currency": "USD",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "latencyMs": 2548,
+          "inputTokens": 570,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 200,
+            "currency": "USD",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "latencyMs": 5064,
+          "inputTokens": 665,
+          "outputTokens": 524
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"USD\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"USD\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 20000 but received 200.",
+            "expected": "20000",
+            "received": "200"
+          }
+        ]
+      },
+      {
         "taskId": "bill-04",
         "taskTitle": "Create invoice emailing customer (enum)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -599,12 +880,109 @@
             "amount": 75,
             "currency": "GBP",
             "due_date": "2027-04-20",
-            "collection_method": "send_invoice"
+            "collection_method": "email"
           },
-          "rawText": "",
-          "latencyMs": 2912,
-          "inputTokens": 853,
-          "outputTokens": 92
+          "latencyMs": 2972,
+          "inputTokens": 1096,
+          "outputTokens": 288
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"GBP\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "collection_method",
+            "message": "Value \"email\" for 'collection_method' is not in backend enum [\"charge_automatically\", \"send_invoice\"].",
+            "expected": "\"charge_automatically\", \"send_invoice\"",
+            "received": "\"email\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "collection_method",
+            "message": "Parameter 'collection_method' expected \"send_invoice\" but received \"email\".",
+            "expected": "\"send_invoice\"",
+            "received": "\"email\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"gbp\" but received \"GBP\".",
+            "expected": "\"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 7500 but received 75.",
+            "expected": "7500",
+            "received": "75"
+          }
+        ]
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 75,
+            "currency": "GBP",
+            "due_date": "2027-04-20"
+          },
+          "latencyMs": 4328,
+          "inputTokens": 459,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "currency",
+            "message": "Value \"GBP\" for 'currency' is not in backend enum [\"usd\", \"eur\", \"gbp\"].",
+            "expected": "\"usd\", \"eur\", \"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "currency",
+            "message": "Parameter 'currency' expected \"gbp\" but received \"GBP\".",
+            "expected": "\"gbp\"",
+            "received": "\"GBP\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 7500 but received 75.",
+            "expected": "7500",
+            "received": "75"
+          }
+        ]
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 75,
+            "currency": "GBP",
+            "due_date": "2027-04-20"
+          },
+          "latencyMs": 4219,
+          "inputTokens": 659,
+          "outputTokens": 447
         },
         "passed": false,
         "issues": [
@@ -634,7 +1012,7 @@
       {
         "taskId": "bill-05",
         "taskTitle": "Issue partial refund with canonical reason enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
@@ -643,10 +1021,9 @@
             "amount": 1999,
             "reason": "customer requested it"
           },
-          "rawText": "",
-          "latencyMs": 2037,
-          "inputTokens": 838,
-          "outputTokens": 62
+          "latencyMs": 1623,
+          "inputTokens": 1079,
+          "outputTokens": 140
         },
         "passed": false,
         "issues": [
@@ -667,24 +1044,90 @@
         ]
       },
       {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "toolcall",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "amount": 1999,
+            "reason": "customer requested"
+          },
+          "latencyMs": 2877,
+          "inputTokens": 463,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"customer requested\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"customer requested\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"requested_by_customer\" but received \"customer requested\".",
+            "expected": "\"requested_by_customer\"",
+            "received": "\"customer requested\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "reason": "Customer requested partial refund",
+            "amount": 1999
+          },
+          "latencyMs": 5709,
+          "inputTokens": 647,
+          "outputTokens": 791
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"Customer requested partial refund\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"Customer requested partial refund\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"requested_by_customer\" but received \"Customer requested partial refund\".",
+            "expected": "\"requested_by_customer\"",
+            "received": "\"Customer requested partial refund\""
+          }
+        ]
+      },
+      {
         "taskId": "bill-06",
         "taskTitle": "Issue full refund for duplicate charge",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
           "arguments": {
             "charge_id": "ch_dup987",
-            "amount": 0,
             "reason": "duplicate charge",
             "metadata": {
               "ticket_id": "SUP-442"
             }
           },
-          "rawText": "",
-          "latencyMs": 2614,
-          "inputTokens": 841,
-          "outputTokens": 79
+          "latencyMs": 2733,
+          "inputTokens": 1085,
+          "outputTokens": 216
         },
         "passed": false,
         "issues": [
@@ -705,44 +1148,275 @@
         ]
       },
       {
-        "taskId": "bill-07",
-        "taskTitle": "Issue fraudulent charge refund",
-        "modelId": "qwen3.5:9b",
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "toolcall",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
           "arguments": {
-            "charge_id": "ch_frd551",
-            "amount": 25000,
-            "reason": "confirmed fraud"
+            "charge_id": "ch_dup987",
+            "amount": 0,
+            "reason": "duplicate charge",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
           },
-          "rawText": "",
-          "latencyMs": 2006,
-          "inputTokens": 835,
-          "outputTokens": 62
+          "latencyMs": 2925,
+          "inputTokens": 529,
+          "outputTokens": 128
         },
         "passed": false,
         "issues": [
           {
             "mode": "enum_hallucination",
             "parameter": "reason",
-            "message": "Value \"confirmed fraud\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "message": "Value \"duplicate charge\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
             "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
-            "received": "\"confirmed fraud\""
+            "received": "\"duplicate charge\""
           },
           {
             "mode": "unit_or_value_error",
             "parameter": "reason",
-            "message": "Parameter 'reason' expected \"fraudulent\" but received \"confirmed fraud\".",
+            "message": "Parameter 'reason' expected \"duplicate\" but received \"duplicate charge\".",
+            "expected": "\"duplicate\"",
+            "received": "\"duplicate charge\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_dup987",
+            "reason": "Duplicate charge",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
+          },
+          "latencyMs": 5699,
+          "inputTokens": 652,
+          "outputTokens": 667
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"Duplicate charge\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"Duplicate charge\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"duplicate\" but received \"Duplicate charge\".",
+            "expected": "\"duplicate\"",
+            "received": "\"Duplicate charge\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "nemotron-3.5-lightning",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "amount": 25000,
+            "reason": "fraud"
+          },
+          "latencyMs": 2065,
+          "inputTokens": 1076,
+          "outputTokens": 158
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"fraud\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"fraud\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"fraudulent\" but received \"fraud\".",
             "expected": "\"fraudulent\"",
-            "received": "\"confirmed fraud\""
+            "received": "\"fraud\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "toolcall",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "amount": 25000,
+            "reason": "Confirmed fraud"
+          },
+          "latencyMs": 1877,
+          "inputTokens": 541,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"Confirmed fraud\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"Confirmed fraud\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"fraudulent\" but received \"Confirmed fraud\".",
+            "expected": "\"fraudulent\"",
+            "received": "\"Confirmed fraud\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "reason": "Confirmed fraud",
+            "amount": 250
+          },
+          "latencyMs": 4146,
+          "inputTokens": 644,
+          "outputTokens": 430
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "reason",
+            "message": "Value \"Confirmed fraud\" for 'reason' is not in backend enum [\"duplicate\", \"fraudulent\", \"requested_by_customer\"].",
+            "expected": "\"duplicate\", \"fraudulent\", \"requested_by_customer\"",
+            "received": "\"Confirmed fraud\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "reason",
+            "message": "Parameter 'reason' expected \"fraudulent\" but received \"Confirmed fraud\".",
+            "expected": "\"fraudulent\"",
+            "received": "\"Confirmed fraud\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "amount",
+            "message": "Parameter 'amount' expected 25000 but received 250.",
+            "expected": "25000",
+            "received": "250"
           }
         ]
       },
       {
         "taskId": "bill-08",
         "taskTitle": "Update subscription tier with proration enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "Pro",
+            "seat_count": 12,
+            "proration_behavior": "create_prorations"
+          },
+          "latencyMs": 2655,
+          "inputTokens": 1079,
+          "outputTokens": 211
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Pro\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Pro\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"pro\" but received \"Pro\".",
+            "expected": "\"pro\"",
+            "received": "\"Pro\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "Pro",
+            "proration_behavior": "immediate",
+            "seat_count": 12
+          },
+          "latencyMs": 2606,
+          "inputTokens": 538,
+          "outputTokens": 128
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Pro\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Pro\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "proration_behavior",
+            "message": "Value \"immediate\" for 'proration_behavior' is not in backend enum [\"create_prorations\", \"none\", \"always_invoice\"].",
+            "expected": "\"create_prorations\", \"none\", \"always_invoice\"",
+            "received": "\"immediate\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"pro\" but received \"Pro\".",
+            "expected": "\"pro\"",
+            "received": "\"Pro\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "proration_behavior",
+            "message": "Parameter 'proration_behavior' expected \"create_prorations\" but received \"immediate\".",
+            "expected": "\"create_prorations\"",
+            "received": "\"immediate\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "lfm-3-1.7b",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
@@ -752,10 +1426,9 @@
             "seat_count": 12,
             "proration_behavior": "immediate"
           },
-          "rawText": "",
-          "latencyMs": 2529,
-          "inputTokens": 837,
-          "outputTokens": 74
+          "latencyMs": 4972,
+          "inputTokens": 648,
+          "outputTokens": 1203
         },
         "passed": false,
         "issues": [
@@ -792,20 +1465,73 @@
       {
         "taskId": "bill-09",
         "taskTitle": "Cancel subscription at period end with ISO date anchor",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
           "arguments": {
             "subscription_id": "sub_334",
+            "proration_behavior": "no proration",
             "cancel_at_period_end": true,
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "latencyMs": 2453,
+          "inputTokens": 1089,
+          "outputTokens": 262
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "proration_behavior",
+            "message": "Value \"no proration\" for 'proration_behavior' is not in backend enum [\"create_prorations\", \"none\", \"always_invoice\"].",
+            "expected": "\"create_prorations\", \"none\", \"always_invoice\"",
+            "received": "\"no proration\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "proration_behavior",
+            "message": "Parameter 'proration_behavior' expected \"none\" but received \"no proration\".",
+            "expected": "\"none\"",
+            "received": "\"no proration\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
             "proration_behavior": "none",
             "billing_cycle_anchor": "2027-02-01"
           },
-          "rawText": "",
-          "latencyMs": 2692,
-          "inputTokens": 848,
-          "outputTokens": 83
+          "latencyMs": 4959,
+          "inputTokens": 494,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
+            "proration_behavior": "none",
+            "cancel_at_period_end": true,
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "latencyMs": 3114,
+          "inputTokens": 657,
+          "outputTokens": 762
         },
         "passed": true,
         "issues": []
@@ -813,20 +1539,61 @@
       {
         "taskId": "bill-10",
         "taskTitle": "Enterprise upgrade with immediate invoicing",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
           "arguments": {
             "subscription_id": "sub_882",
             "plan_tier": "Enterprise",
-            "seat_count": 50,
-            "proration_behavior": "always_invoice"
+            "proration_behavior": "create_prorations",
+            "seat_count": 50
           },
-          "rawText": "",
-          "latencyMs": 2326,
-          "inputTokens": 836,
-          "outputTokens": 74
+          "latencyMs": 4487,
+          "inputTokens": 1077,
+          "outputTokens": 265
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Enterprise\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Enterprise\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"enterprise\" but received \"Enterprise\".",
+            "expected": "\"enterprise\"",
+            "received": "\"Enterprise\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "proration_behavior",
+            "message": "Parameter 'proration_behavior' expected \"always_invoice\" but received \"create_prorations\".",
+            "expected": "\"always_invoice\"",
+            "received": "\"create_prorations\""
+          }
+        ]
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "Enterprise",
+            "proration_behavior": "always_invoice",
+            "seat_count": 50
+          },
+          "latencyMs": 6414,
+          "inputTokens": 490,
+          "outputTokens": 128
         },
         "passed": false,
         "issues": [
@@ -845,20 +1612,83 @@
             "received": "\"Enterprise\""
           }
         ]
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "Enterprise",
+            "seat_count": 50,
+            "proration_behavior": "instant"
+          },
+          "latencyMs": 7970,
+          "inputTokens": 645,
+          "outputTokens": 1616
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "plan_tier",
+            "message": "Value \"Enterprise\" for 'plan_tier' is not in backend enum [\"starter\", \"pro\", \"enterprise\"].",
+            "expected": "\"starter\", \"pro\", \"enterprise\"",
+            "received": "\"Enterprise\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "proration_behavior",
+            "message": "Value \"instant\" for 'proration_behavior' is not in backend enum [\"create_prorations\", \"none\", \"always_invoice\"].",
+            "expected": "\"create_prorations\", \"none\", \"always_invoice\"",
+            "received": "\"instant\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "plan_tier",
+            "message": "Parameter 'plan_tier' expected \"enterprise\" but received \"Enterprise\".",
+            "expected": "\"enterprise\"",
+            "received": "\"Enterprise\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "proration_behavior",
+            "message": "Parameter 'proration_behavior' expected \"always_invoice\" but received \"instant\".",
+            "expected": "\"always_invoice\"",
+            "received": "\"instant\""
+          }
+        ]
       }
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
+        "passed": 0,
+        "total": 10,
+        "rate": 0
+      },
+      {
+        "modelId": "toolcall",
+        "passed": 1,
+        "total": 10,
+        "rate": 0.1
+      },
+      {
+        "modelId": "lfm-3-1.7b",
         "passed": 1,
         "total": 10,
         "rate": 0.1
       }
     ],
-    "overallPassRate": 0.1,
+    "overallPassRate": 0.06666666666666667,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3.5-lightning",
+        "toolcall",
+        "lfm-3-1.7b"
       ],
       "modes": [
         "enum_hallucination",
@@ -876,7 +1706,51 @@
       ],
       "byMode": [
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
+          "column": "enum_hallucination",
+          "count": 10,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-09",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning",
+          "column": "bad_format",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning",
+          "column": "unit_or_value_error",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-09",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "toolcall",
           "column": "enum_hallucination",
           "count": 9,
           "totalTasks": 10,
@@ -893,7 +1767,7 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "toolcall",
           "column": "bad_format",
           "count": 1,
           "totalTasks": 10,
@@ -902,7 +1776,7 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "toolcall",
           "column": "unit_or_value_error",
           "count": 8,
           "totalTasks": 10,
@@ -916,11 +1790,54 @@
             "bill-08",
             "bill-10"
           ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "enum_hallucination",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "bad_format",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "unit_or_value_error",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04",
+            "bill-05",
+            "bill-06",
+            "bill-07",
+            "bill-08",
+            "bill-10"
+          ]
         }
       ],
       "byParameter": [
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
           "column": "amount",
           "count": 1,
           "totalTasks": 10,
@@ -929,7 +1846,7 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
           "column": "billing_address.country",
           "count": 1,
           "totalTasks": 10,
@@ -938,16 +1855,17 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
           "column": "collection_method",
-          "count": 1,
+          "count": 2,
           "totalTasks": 10,
           "traceIds": [
-            "bill-01"
+            "bill-01",
+            "bill-04"
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
           "column": "currency",
           "count": 4,
           "totalTasks": 10,
@@ -959,7 +1877,7 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
           "column": "plan_tier",
           "count": 2,
           "totalTasks": 10,
@@ -969,7 +1887,75 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-lightning",
+          "column": "proration_behavior",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-09",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning",
+          "column": "reason",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-05",
+            "bill-06",
+            "bill-07"
+          ]
+        },
+        {
+          "modelId": "toolcall",
+          "column": "amount",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-04"
+          ]
+        },
+        {
+          "modelId": "toolcall",
+          "column": "billing_address.country",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "toolcall",
+          "column": "collection_method",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "toolcall",
+          "column": "currency",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04"
+          ]
+        },
+        {
+          "modelId": "toolcall",
+          "column": "plan_tier",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "toolcall",
           "column": "proration_behavior",
           "count": 1,
           "totalTasks": 10,
@@ -978,7 +1964,80 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "toolcall",
+          "column": "reason",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-05",
+            "bill-06",
+            "bill-07"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "amount",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02",
+            "bill-03",
+            "bill-04",
+            "bill-07"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "billing_address.country",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-02"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "collection_method",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "currency",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-01",
+            "bill-02",
+            "bill-03",
+            "bill-04"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "plan_tier",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
+          "column": "proration_behavior",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "bill-08",
+            "bill-10"
+          ]
+        },
+        {
+          "modelId": "lfm-3-1.7b",
           "column": "reason",
           "count": 3,
           "totalTasks": 10,
@@ -996,13 +2055,25 @@
     "specTitle": "Acme Billing API",
     "phase": "after",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:35:33.582Z",
+    "recordedAt": "2026-12-21T06:37:11.906Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3.5-lightning",
+        "label": "nemotron-3.5-lightning",
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3.5-lightning:free"
+      },
+      {
+        "id": "toolcall",
+        "label": "toolcall",
+        "provider": "openrouter",
+        "model": "scaledown/toolcall:free"
+      },
+      {
+        "id": "lfm-3-1.7b",
+        "label": "lfm-3-1.7b",
+        "provider": "openrouter",
+        "model": "liquid/lfm-3-1.7b:free"
       }
     ],
     "tasks": [
@@ -1439,7 +2510,7 @@
       {
         "taskId": "bill-01",
         "taskTitle": "Create invoice with ambiguous dollar amount",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -1450,10 +2521,51 @@
             "due_date": "2027-01-15",
             "collection_method": "charge_automatically"
           },
-          "rawText": "",
-          "latencyMs": 8926,
-          "inputTokens": 1061,
-          "outputTokens": 97
+          "latencyMs": 3767,
+          "inputTokens": 1458,
+          "outputTokens": 256
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "usd",
+            "due_date": "2027-01-15",
+            "collection_method": "charge_automatically"
+          },
+          "latencyMs": 1722,
+          "inputTokens": 721,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-01",
+        "taskTitle": "Create invoice with ambiguous dollar amount",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_9912",
+            "amount": 4950,
+            "currency": "usd",
+            "due_date": "2027-01-15",
+            "collection_method": "charge_automatically"
+          },
+          "latencyMs": 4713,
+          "inputTokens": 980,
+          "outputTokens": 407
         },
         "passed": true,
         "issues": []
@@ -1461,7 +2573,7 @@
       {
         "taskId": "bill-02",
         "taskTitle": "Create invoice with full nested billing address",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -1471,16 +2583,67 @@
             "currency": "eur",
             "due_date": "2027-02-01",
             "billing_address": {
-              "city": "London",
-              "country": "GB",
               "line1": "221B Baker Street",
-              "postal_code": "NW1 6XE"
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "GB"
             }
           },
-          "rawText": "",
-          "latencyMs": 9022,
-          "inputTokens": 1078,
-          "outputTokens": 128
+          "latencyMs": 3468,
+          "inputTokens": 1477,
+          "outputTokens": 368
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 12000,
+            "currency": "eur",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "line1": "221B Baker Street",
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "GB"
+            }
+          },
+          "latencyMs": 5964,
+          "inputTokens": 791,
+          "outputTokens": 159
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-02",
+        "taskTitle": "Create invoice with full nested billing address",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_4401",
+            "amount": 12000,
+            "currency": "eur",
+            "due_date": "2027-02-01",
+            "billing_address": {
+              "line1": "221B Baker Street",
+              "city": "London",
+              "postal_code": "NW1 6XE",
+              "country": "GB"
+            }
+          },
+          "latencyMs": 3836,
+          "inputTokens": 994,
+          "outputTokens": 716
         },
         "passed": true,
         "issues": []
@@ -1488,7 +2651,7 @@
       {
         "taskId": "bill-03",
         "taskTitle": "Create invoice with mutually exclusive discount flags",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -1499,10 +2662,51 @@
             "due_date": "2027-03-10",
             "discount_percent": 15
           },
-          "rawText": "",
-          "latencyMs": 3081,
-          "inputTokens": 1073,
-          "outputTokens": 96
+          "latencyMs": 6358,
+          "inputTokens": 1469,
+          "outputTokens": 296
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 20000,
+            "currency": "usd",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "latencyMs": 2431,
+          "inputTokens": 881,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-03",
+        "taskTitle": "Create invoice with mutually exclusive discount flags",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_7788",
+            "amount": 20000,
+            "currency": "usd",
+            "due_date": "2027-03-10",
+            "discount_percent": 15
+          },
+          "latencyMs": 2786,
+          "inputTokens": 989,
+          "outputTokens": 593
         },
         "passed": true,
         "issues": []
@@ -1510,7 +2714,7 @@
       {
         "taskId": "bill-04",
         "taskTitle": "Create invoice emailing customer (enum)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "create_invoice",
         "call": {
           "toolName": "create_invoice",
@@ -1521,10 +2725,51 @@
             "due_date": "2027-04-20",
             "collection_method": "send_invoice"
           },
-          "rawText": "",
-          "latencyMs": 2878,
-          "inputTokens": 1064,
-          "outputTokens": 95
+          "latencyMs": 4343,
+          "inputTokens": 1462,
+          "outputTokens": 450
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "toolcall",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 7500,
+            "currency": "gbp",
+            "due_date": "2027-04-20",
+            "collection_method": "send_invoice"
+          },
+          "latencyMs": 3039,
+          "inputTokens": 822,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-04",
+        "taskTitle": "Create invoice emailing customer (enum)",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "create_invoice",
+        "call": {
+          "toolName": "create_invoice",
+          "arguments": {
+            "customer_id": "cus_2010",
+            "amount": 7500,
+            "currency": "gbp",
+            "due_date": "2027-04-20",
+            "collection_method": "send_invoice"
+          },
+          "latencyMs": 3197,
+          "inputTokens": 983,
+          "outputTokens": 641
         },
         "passed": true,
         "issues": []
@@ -1532,7 +2777,7 @@
       {
         "taskId": "bill-05",
         "taskTitle": "Issue partial refund with canonical reason enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
@@ -1541,10 +2786,47 @@
             "amount": 1999,
             "reason": "requested_by_customer"
           },
-          "rawText": "",
-          "latencyMs": 2232,
-          "inputTokens": 1049,
-          "outputTokens": 62
+          "latencyMs": 2701,
+          "inputTokens": 1445,
+          "outputTokens": 135
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "toolcall",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "amount": 1999,
+            "reason": "requested_by_customer"
+          },
+          "latencyMs": 1002,
+          "inputTokens": 744,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-05",
+        "taskTitle": "Issue partial refund with canonical reason enum",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_abc123",
+            "reason": "requested_by_customer",
+            "amount": 1999
+          },
+          "latencyMs": 3006,
+          "inputTokens": 971,
+          "outputTokens": 229
         },
         "passed": true,
         "issues": []
@@ -1552,7 +2834,7 @@
       {
         "taskId": "bill-06",
         "taskTitle": "Issue full refund for duplicate charge",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
@@ -1563,10 +2845,52 @@
               "ticket_id": "SUP-442"
             }
           },
-          "rawText": "",
-          "latencyMs": 2264,
-          "inputTokens": 1052,
-          "outputTokens": 66
+          "latencyMs": 2801,
+          "inputTokens": 1451,
+          "outputTokens": 274
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "toolcall",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_dup987",
+            "amount": 100,
+            "reason": "duplicate",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
+          },
+          "latencyMs": 6302,
+          "inputTokens": 767,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-06",
+        "taskTitle": "Issue full refund for duplicate charge",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_dup987",
+            "reason": "duplicate",
+            "metadata": {
+              "ticket_id": "SUP-442"
+            }
+          },
+          "latencyMs": 5457,
+          "inputTokens": 976,
+          "outputTokens": 848
         },
         "passed": true,
         "issues": []
@@ -1574,7 +2898,7 @@
       {
         "taskId": "bill-07",
         "taskTitle": "Issue fraudulent charge refund",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "issue_refund",
         "call": {
           "toolName": "issue_refund",
@@ -1583,10 +2907,47 @@
             "amount": 25000,
             "reason": "fraudulent"
           },
-          "rawText": "",
-          "latencyMs": 2080,
-          "inputTokens": 1046,
-          "outputTokens": 63
+          "latencyMs": 1586,
+          "inputTokens": 1442,
+          "outputTokens": 156
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "toolcall",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "amount": 25000,
+            "reason": "fraudulent"
+          },
+          "latencyMs": 1037,
+          "inputTokens": 772,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-07",
+        "taskTitle": "Issue fraudulent charge refund",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "issue_refund",
+        "call": {
+          "toolName": "issue_refund",
+          "arguments": {
+            "charge_id": "ch_frd551",
+            "reason": "fraudulent",
+            "amount": 25000
+          },
+          "latencyMs": 5026,
+          "inputTokens": 968,
+          "outputTokens": 616
         },
         "passed": true,
         "issues": []
@@ -1594,7 +2955,7 @@
       {
         "taskId": "bill-08",
         "taskTitle": "Update subscription tier with proration enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
@@ -1604,10 +2965,49 @@
             "seat_count": 12,
             "proration_behavior": "create_prorations"
           },
-          "rawText": "",
-          "latencyMs": 2420,
-          "inputTokens": 1048,
-          "outputTokens": 76
+          "latencyMs": 2496,
+          "inputTokens": 1445,
+          "outputTokens": 180
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "pro",
+            "proration_behavior": "create_prorations",
+            "seat_count": 12
+          },
+          "latencyMs": 1164,
+          "inputTokens": 714,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-08",
+        "taskTitle": "Update subscription tier with proration enum",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_901",
+            "plan_tier": "pro",
+            "seat_count": 12,
+            "proration_behavior": "create_prorations"
+          },
+          "latencyMs": 1972,
+          "inputTokens": 972,
+          "outputTokens": 306
         },
         "passed": true,
         "issues": []
@@ -1615,7 +3015,7 @@
       {
         "taskId": "bill-09",
         "taskTitle": "Cancel subscription at period end with ISO date anchor",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
@@ -1625,10 +3025,49 @@
             "cancel_at_period_end": true,
             "billing_cycle_anchor": "2027-02-01"
           },
-          "rawText": "",
-          "latencyMs": 2705,
-          "inputTokens": 1059,
-          "outputTokens": 83
+          "latencyMs": 5563,
+          "inputTokens": 1455,
+          "outputTokens": 246
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
+            "proration_behavior": "none",
+            "cancel_at_period_end": true,
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "latencyMs": 5563,
+          "inputTokens": 723,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-09",
+        "taskTitle": "Cancel subscription at period end with ISO date anchor",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_334",
+            "proration_behavior": "none",
+            "cancel_at_period_end": true,
+            "billing_cycle_anchor": "2027-02-01"
+          },
+          "latencyMs": 6481,
+          "inputTokens": 981,
+          "outputTokens": 1088
         },
         "passed": true,
         "issues": []
@@ -1636,7 +3075,7 @@
       {
         "taskId": "bill-10",
         "taskTitle": "Enterprise upgrade with immediate invoicing",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
         "expectedTool": "update_subscription",
         "call": {
           "toolName": "update_subscription",
@@ -1646,10 +3085,49 @@
             "seat_count": 50,
             "proration_behavior": "always_invoice"
           },
-          "rawText": "",
-          "latencyMs": 2239,
-          "inputTokens": 1047,
-          "outputTokens": 74
+          "latencyMs": 2597,
+          "inputTokens": 1443,
+          "outputTokens": 206
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "toolcall",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "enterprise",
+            "proration_behavior": "always_invoice",
+            "seat_count": 50
+          },
+          "latencyMs": 1500,
+          "inputTokens": 744,
+          "outputTokens": 128
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "bill-10",
+        "taskTitle": "Enterprise upgrade with immediate invoicing",
+        "modelId": "lfm-3-1.7b",
+        "expectedTool": "update_subscription",
+        "call": {
+          "toolName": "update_subscription",
+          "arguments": {
+            "subscription_id": "sub_882",
+            "plan_tier": "enterprise",
+            "seat_count": 50,
+            "proration_behavior": "always_invoice"
+          },
+          "latencyMs": 5107,
+          "inputTokens": 969,
+          "outputTokens": 787
         },
         "passed": true,
         "issues": []
@@ -1657,7 +3135,19 @@
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      {
+        "modelId": "toolcall",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      {
+        "modelId": "lfm-3-1.7b",
         "passed": 10,
         "total": 10,
         "rate": 1
@@ -1666,7 +3156,9 @@
     "overallPassRate": 1,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3.5-lightning",
+        "toolcall",
+        "lfm-3-1.7b"
       ],
       "modes": [],
       "parameters": [],
@@ -1959,7 +3451,11 @@
               },
               "amount": {
                 "type": "integer",
-                "description": "Amount to refund."
+                "description": "Amount to refund. Refund amount in integer cents (1999 for $19.99).",
+                "minimum": 1,
+                "examples": [
+                  1999
+                ]
               },
               "reason": {
                 "type": "string",
@@ -2059,7 +3555,7 @@
           "gbp"
         ],
         "rationale": "Constrains 'currency' to exact backend enum values [usd, eur, gbp].",
-        "triggeredByFailureCount": 4
+        "triggeredByFailureCount": 12
       },
       {
         "toolName": "create_invoice",
@@ -2069,7 +3565,7 @@
           "usd"
         ],
         "rationale": "Adds concrete example \"usd\" to disambiguate input format.",
-        "triggeredByFailureCount": 4
+        "triggeredByFailureCount": 12
       },
       {
         "toolName": "create_invoice",
@@ -2078,7 +3574,7 @@
         "before": "Currency for the invoice.",
         "after": "Currency for the invoice. Lowercase ISO-4217 currency code.",
         "rationale": "Clarifies 'currency': Lowercase ISO-4217 currency code.",
-        "triggeredByFailureCount": 4
+        "triggeredByFailureCount": 12
       },
       {
         "toolName": "issue_refund",
@@ -2090,7 +3586,7 @@
           "requested_by_customer"
         ],
         "rationale": "Constrains 'reason' to exact backend enum values [duplicate, fraudulent, requested_by_customer].",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "issue_refund",
@@ -2100,7 +3596,7 @@
           "requested_by_customer"
         ],
         "rationale": "Adds concrete example \"requested_by_customer\" to disambiguate input format.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "issue_refund",
@@ -2109,7 +3605,7 @@
         "before": "Why this charge is being refunded.",
         "after": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
         "rationale": "Clarifies 'reason': Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "update_subscription",
@@ -2121,7 +3617,7 @@
           "enterprise"
         ],
         "rationale": "Constrains 'plan_tier' to exact backend enum values [starter, pro, enterprise].",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "update_subscription",
@@ -2131,7 +3627,7 @@
           "pro"
         ],
         "rationale": "Adds concrete example \"pro\" to disambiguate input format.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "update_subscription",
@@ -2140,64 +3636,7 @@
         "before": "Target plan.",
         "after": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
         "rationale": "Clarifies 'plan_tier': Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
-        "triggeredByFailureCount": 2
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "collection_method",
-        "kind": "add_enum",
-        "after": [
-          "charge_automatically",
-          "send_invoice"
-        ],
-        "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
-        "triggeredByFailureCount": 1
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "collection_method",
-        "kind": "add_example",
-        "after": [
-          "charge_automatically"
-        ],
-        "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
-        "triggeredByFailureCount": 1
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "collection_method",
-        "kind": "clarify_description",
-        "before": "How to collect payment.",
-        "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
-        "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
-        "triggeredByFailureCount": 1
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "billing_address.country",
-        "kind": "add_pattern",
-        "after": "^[A-Z]{2}$",
-        "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
-        "triggeredByFailureCount": 1
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "billing_address.country",
-        "kind": "add_example",
-        "after": [
-          "GB"
-        ],
-        "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
-        "triggeredByFailureCount": 1
-      },
-      {
-        "toolName": "create_invoice",
-        "parameter": "billing_address.country",
-        "kind": "clarify_description",
-        "before": "Country.",
-        "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
-        "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "create_invoice",
@@ -2207,7 +3646,7 @@
           "minimum": 1
         },
         "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "create_invoice",
@@ -2217,7 +3656,7 @@
           4950
         ],
         "rationale": "Adds concrete example 4950 to disambiguate input format.",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "create_invoice",
@@ -2226,7 +3665,7 @@
         "before": "Invoice amount.",
         "after": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
         "rationale": "Clarifies 'amount': Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "update_subscription",
@@ -2238,7 +3677,7 @@
           "always_invoice"
         ],
         "rationale": "Constrains 'proration_behavior' to exact backend enum values [create_prorations, none, always_invoice].",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "update_subscription",
@@ -2248,7 +3687,7 @@
           "create_prorations"
         ],
         "rationale": "Adds concrete example \"create_prorations\" to disambiguate input format.",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "update_subscription",
@@ -2257,10 +3696,96 @@
         "before": "How to prorate changes.",
         "after": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
         "rationale": "Clarifies 'proration_behavior': Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+        "triggeredByFailureCount": 5
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "add_enum",
+        "after": [
+          "charge_automatically",
+          "send_invoice"
+        ],
+        "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "add_example",
+        "after": [
+          "charge_automatically"
+        ],
+        "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "collection_method",
+        "kind": "clarify_description",
+        "before": "How to collect payment.",
+        "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+        "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "add_pattern",
+        "after": "^[A-Z]{2}$",
+        "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "add_example",
+        "after": [
+          "GB"
+        ],
+        "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "create_invoice",
+        "parameter": "billing_address.country",
+        "kind": "clarify_description",
+        "before": "Country.",
+        "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+        "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+        "triggeredByFailureCount": 3
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "amount",
+        "kind": "add_range",
+        "after": {
+          "minimum": 1
+        },
+        "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "amount",
+        "kind": "add_example",
+        "after": [
+          1999
+        ],
+        "rationale": "Adds concrete example 1999 to disambiguate input format.",
+        "triggeredByFailureCount": 1
+      },
+      {
+        "toolName": "issue_refund",
+        "parameter": "amount",
+        "kind": "clarify_description",
+        "before": "Amount to refund.",
+        "after": "Amount to refund. Refund amount in integer cents (1999 for $19.99).",
+        "rationale": "Clarifies 'amount': Refund amount in integer cents (1999 for $19.99).",
         "triggeredByFailureCount": 1
       }
     ],
-    "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -102,7 +125,15 @@\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +166,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
+    "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -98,11 +121,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Amount to refund.\"\n+            \"description\": \"Amount to refund. Refund amount in integer cents (1999 for $19.99).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              1999\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +170,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
     "safetyCheck": {
       "validJsonSchema": true,
       "requiredFieldsPreserved": true,
@@ -2272,15 +3797,58 @@
     "specId": "billing-openapi",
     "specTitle": "Acme Billing API",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:35:33.582Z",
-    "beforeOverallRate": 0.1,
+    "recordedAt": "2026-12-21T06:37:11.906Z",
+    "beforeOverallRate": 0.06666666666666667,
     "afterOverallRate": 1,
-    "overallDeltaPoints": 90,
+    "overallDeltaPoints": 93.3,
     "totalRegressions": 0,
-    "totalFixes": 9,
+    "totalFixes": 28,
     "perModel": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-lightning",
+        "beforeRate": 0,
+        "afterRate": 1,
+        "beforePassed": 0,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 100,
+        "regressions": [],
+        "fixes": [
+          "bill-01",
+          "bill-02",
+          "bill-03",
+          "bill-04",
+          "bill-05",
+          "bill-06",
+          "bill-07",
+          "bill-08",
+          "bill-09",
+          "bill-10"
+        ]
+      },
+      {
+        "modelId": "toolcall",
+        "beforeRate": 0.1,
+        "afterRate": 1,
+        "beforePassed": 1,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 90,
+        "regressions": [],
+        "fixes": [
+          "bill-01",
+          "bill-02",
+          "bill-03",
+          "bill-04",
+          "bill-05",
+          "bill-06",
+          "bill-07",
+          "bill-08",
+          "bill-10"
+        ]
+      },
+      {
+        "modelId": "lfm-3-1.7b",
         "beforeRate": 0.1,
         "afterRate": 1,
         "beforePassed": 1,
@@ -2586,7 +4154,11 @@
                 },
                 "amount": {
                   "type": "integer",
-                  "description": "Amount to refund."
+                  "description": "Amount to refund. Refund amount in integer cents (1999 for $19.99).",
+                  "minimum": 1,
+                  "examples": [
+                    1999
+                  ]
                 },
                 "reason": {
                   "type": "string",
@@ -2686,7 +4258,7 @@
             "gbp"
           ],
           "rationale": "Constrains 'currency' to exact backend enum values [usd, eur, gbp].",
-          "triggeredByFailureCount": 4
+          "triggeredByFailureCount": 12
         },
         {
           "toolName": "create_invoice",
@@ -2696,7 +4268,7 @@
             "usd"
           ],
           "rationale": "Adds concrete example \"usd\" to disambiguate input format.",
-          "triggeredByFailureCount": 4
+          "triggeredByFailureCount": 12
         },
         {
           "toolName": "create_invoice",
@@ -2705,7 +4277,7 @@
           "before": "Currency for the invoice.",
           "after": "Currency for the invoice. Lowercase ISO-4217 currency code.",
           "rationale": "Clarifies 'currency': Lowercase ISO-4217 currency code.",
-          "triggeredByFailureCount": 4
+          "triggeredByFailureCount": 12
         },
         {
           "toolName": "issue_refund",
@@ -2717,7 +4289,7 @@
             "requested_by_customer"
           ],
           "rationale": "Constrains 'reason' to exact backend enum values [duplicate, fraudulent, requested_by_customer].",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "issue_refund",
@@ -2727,7 +4299,7 @@
             "requested_by_customer"
           ],
           "rationale": "Adds concrete example \"requested_by_customer\" to disambiguate input format.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "issue_refund",
@@ -2736,7 +4308,7 @@
           "before": "Why this charge is being refunded.",
           "after": "Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
           "rationale": "Clarifies 'reason': Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "update_subscription",
@@ -2748,7 +4320,7 @@
             "enterprise"
           ],
           "rationale": "Constrains 'plan_tier' to exact backend enum values [starter, pro, enterprise].",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "update_subscription",
@@ -2758,7 +4330,7 @@
             "pro"
           ],
           "rationale": "Adds concrete example \"pro\" to disambiguate input format.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "update_subscription",
@@ -2767,64 +4339,7 @@
           "before": "Target plan.",
           "after": "Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
           "rationale": "Clarifies 'plan_tier': Lowercase plan tier: 'starter', 'pro', or 'enterprise'.",
-          "triggeredByFailureCount": 2
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "collection_method",
-          "kind": "add_enum",
-          "after": [
-            "charge_automatically",
-            "send_invoice"
-          ],
-          "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
-          "triggeredByFailureCount": 1
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "collection_method",
-          "kind": "add_example",
-          "after": [
-            "charge_automatically"
-          ],
-          "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
-          "triggeredByFailureCount": 1
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "collection_method",
-          "kind": "clarify_description",
-          "before": "How to collect payment.",
-          "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
-          "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
-          "triggeredByFailureCount": 1
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "billing_address.country",
-          "kind": "add_pattern",
-          "after": "^[A-Z]{2}$",
-          "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
-          "triggeredByFailureCount": 1
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "billing_address.country",
-          "kind": "add_example",
-          "after": [
-            "GB"
-          ],
-          "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
-          "triggeredByFailureCount": 1
-        },
-        {
-          "toolName": "create_invoice",
-          "parameter": "billing_address.country",
-          "kind": "clarify_description",
-          "before": "Country.",
-          "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
-          "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "create_invoice",
@@ -2834,7 +4349,7 @@
             "minimum": 1
           },
           "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "create_invoice",
@@ -2844,7 +4359,7 @@
             4950
           ],
           "rationale": "Adds concrete example 4950 to disambiguate input format.",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "create_invoice",
@@ -2853,7 +4368,7 @@
           "before": "Invoice amount.",
           "after": "Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
           "rationale": "Clarifies 'amount': Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "update_subscription",
@@ -2865,7 +4380,7 @@
             "always_invoice"
           ],
           "rationale": "Constrains 'proration_behavior' to exact backend enum values [create_prorations, none, always_invoice].",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "update_subscription",
@@ -2875,7 +4390,7 @@
             "create_prorations"
           ],
           "rationale": "Adds concrete example \"create_prorations\" to disambiguate input format.",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "update_subscription",
@@ -2884,10 +4399,96 @@
           "before": "How to prorate changes.",
           "after": "How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.",
           "rationale": "Clarifies 'proration_behavior': Allowed values: 'create_prorations', 'none', 'always_invoice'.",
+          "triggeredByFailureCount": 5
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "add_enum",
+          "after": [
+            "charge_automatically",
+            "send_invoice"
+          ],
+          "rationale": "Constrains 'collection_method' to exact backend enum values [charge_automatically, send_invoice].",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "add_example",
+          "after": [
+            "charge_automatically"
+          ],
+          "rationale": "Adds concrete example \"charge_automatically\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "collection_method",
+          "kind": "clarify_description",
+          "before": "How to collect payment.",
+          "after": "How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+          "rationale": "Clarifies 'collection_method': Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "add_pattern",
+          "after": "^[A-Z]{2}$",
+          "rationale": "Adds regex pattern /^[A-Z]{2}$/ for strict backend validation.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "add_example",
+          "after": [
+            "GB"
+          ],
+          "rationale": "Adds concrete example \"GB\" to disambiguate input format.",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "create_invoice",
+          "parameter": "billing_address.country",
+          "kind": "clarify_description",
+          "before": "Country.",
+          "after": "Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+          "rationale": "Clarifies 'billing_address.country': Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').",
+          "triggeredByFailureCount": 3
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "amount",
+          "kind": "add_range",
+          "after": {
+            "minimum": 1
+          },
+          "rationale": "Adds minimum=1 to enforce valid value/unit bounds.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "amount",
+          "kind": "add_example",
+          "after": [
+            1999
+          ],
+          "rationale": "Adds concrete example 1999 to disambiguate input format.",
+          "triggeredByFailureCount": 1
+        },
+        {
+          "toolName": "issue_refund",
+          "parameter": "amount",
+          "kind": "clarify_description",
+          "before": "Amount to refund.",
+          "after": "Amount to refund. Refund amount in integer cents (1999 for $19.99).",
+          "rationale": "Clarifies 'amount': Refund amount in integer cents (1999 for $19.99).",
           "triggeredByFailureCount": 1
         }
       ],
-      "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -102,7 +125,15 @@\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +166,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
+      "unifiedDiff": "===================================================================\n--- billing-openapi.before.json\tOriginal messy schema\n+++ billing-openapi.patched.json\tAuto-patched schema\n@@ -26,11 +26,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Invoice amount.\"\n+            \"description\": \"Invoice amount. Invoice amount in smallest currency unit (integer cents, e.g., 4950 for $49.50).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              4950\n+            ]\n           },\n           \"currency\": {\n             \"type\": \"string\",\n-            \"description\": \"Currency for the invoice.\"\n+            \"description\": \"Currency for the invoice. Lowercase ISO-4217 currency code.\",\n+            \"enum\": [\n+              \"usd\",\n+              \"eur\",\n+              \"gbp\"\n+            ],\n+            \"examples\": [\n+              \"usd\"\n+            ]\n           },\n           \"due_date\": {\n             \"type\": \"string\",\n@@ -38,7 +50,14 @@\n           },\n           \"collection_method\": {\n             \"type\": \"string\",\n-            \"description\": \"How to collect payment.\"\n+            \"description\": \"How to collect payment. Use 'charge_automatically' to charge the saved payment method or 'send_invoice' to email the customer.\",\n+            \"enum\": [\n+              \"charge_automatically\",\n+              \"send_invoice\"\n+            ],\n+            \"examples\": [\n+              \"charge_automatically\"\n+            ]\n           },\n           \"discount_percent\": {\n             \"type\": \"number\",\n@@ -70,7 +89,11 @@\n               },\n               \"country\": {\n                 \"type\": \"string\",\n-                \"description\": \"Country.\"\n+                \"description\": \"Country. Two-letter uppercase ISO-3166-1 alpha-2 country code (e.g., 'GB', 'US', 'IN').\",\n+                \"pattern\": \"^[A-Z]{2}$\",\n+                \"examples\": [\n+                  \"GB\"\n+                ]\n               }\n             }\n           }\n@@ -98,11 +121,23 @@\n           },\n           \"amount\": {\n             \"type\": \"integer\",\n-            \"description\": \"Amount to refund.\"\n+            \"description\": \"Amount to refund. Refund amount in integer cents (1999 for $19.99).\",\n+            \"minimum\": 1,\n+            \"examples\": [\n+              1999\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n-            \"description\": \"Why this charge is being refunded.\"\n+            \"description\": \"Why this charge is being refunded. Allowed values: 'duplicate', 'fraudulent', 'requested_by_customer'.\",\n+            \"enum\": [\n+              \"duplicate\",\n+              \"fraudulent\",\n+              \"requested_by_customer\"\n+            ],\n+            \"examples\": [\n+              \"requested_by_customer\"\n+            ]\n           },\n           \"metadata\": {\n             \"type\": \"object\",\n@@ -135,11 +170,27 @@\n           },\n           \"plan_tier\": {\n             \"type\": \"string\",\n-            \"description\": \"Target plan.\"\n+            \"description\": \"Target plan. Lowercase plan tier: 'starter', 'pro', or 'enterprise'.\",\n+            \"enum\": [\n+              \"starter\",\n+              \"pro\",\n+              \"enterprise\"\n+            ],\n+            \"examples\": [\n+              \"pro\"\n+            ]\n           },\n           \"proration_behavior\": {\n             \"type\": \"string\",\n-            \"description\": \"How to prorate changes.\"\n+            \"description\": \"How to prorate changes. Allowed values: 'create_prorations', 'none', 'always_invoice'.\",\n+            \"enum\": [\n+              \"create_prorations\",\n+              \"none\",\n+              \"always_invoice\"\n+            ],\n+            \"examples\": [\n+              \"create_prorations\"\n+            ]\n           },\n           \"cancel_at_period_end\": {\n             \"type\": \"boolean\",\n",
       "safetyCheck": {
         "validJsonSchema": true,
         "requiredFieldsPreserved": true,

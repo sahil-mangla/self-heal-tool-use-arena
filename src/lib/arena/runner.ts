@@ -55,6 +55,27 @@ function resolveApiKey(provider: LLMProvider, creds: ProviderCredentials): strin
   }
 }
 
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  maxRetries = 5,
+): Promise<Response> {
+  let attempt = 0;
+  while (true) {
+    const res = await fetch(url, init);
+    if ((res.status === 429 || res.status === 502 || res.status === 503) && attempt < maxRetries) {
+      attempt += 1;
+      const retryAfter = Number(res.headers.get("retry-after"));
+      const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : Math.min(30000, 2500 * Math.pow(2, attempt - 1));
+      await new Promise((r) => setTimeout(r, delayMs));
+      continue;
+    }
+    return res;
+  }
+}
+
 async function callOpenAiCompatible(
   endpoint: string,
   apiKey: string,
@@ -64,7 +85,7 @@ async function callOpenAiCompatible(
   extraHeaders: Record<string, string> = {},
 ): Promise<ToolCallEmitted | null> {
   const start = Date.now();
-  const res = await fetch(endpoint, {
+  const res = await fetchWithRetry(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -358,14 +379,19 @@ export interface RunArenaOptions {
   models: ModelConfig[];
   credentials: ProviderCredentials;
   phase: "before" | "after";
+  delayMs?: number;
   onTrace?: (trace: TraceResult) => void;
 }
 
 export async function runLiveArenaPhase(opts: RunArenaOptions): Promise<ArenaRun> {
-  const { spec, tasks, models, credentials, phase, onTrace } = opts;
+  const { spec, tasks, models, credentials, phase, delayMs = 0, onTrace } = opts;
   const traces: TraceResult[] = [];
 
-  for (const task of tasks) {
+  for (let i = 0; i < tasks.length; i++) {
+    const task = tasks[i]!;
+    if (i > 0 && delayMs > 0) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
     const rowResults = await Promise.all(
       models.map(async (m) => {
         try {

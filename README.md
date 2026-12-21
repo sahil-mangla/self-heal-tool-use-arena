@@ -6,16 +6,20 @@ No auth. No database. No fabricated metrics — replay fixtures are checked dire
 
 ## Real Recorded Benchmark Results
 
-Recorded locally against **`qwen3.5:9b`** via Ollama (`/api/chat`, `think: false`, `temperature: 0`) on **2026-12-20** across 30 deterministic edge-case tasks (unit ambiguity, missing enums, ISO/RFC-3339 formats, nested objects, mutual exclusion):
+Every replay fixture checked into `src/lib/fixtures/` comes from a real run (`temperature: 0`, strict `ajv` + contract validation, zero fabricated metrics, zero HTTP/API errors):
 
-| Spec | Format | Before | After | Delta | Fixed | Regressions | Schema Edits |
-|---|---|---:|---:|---:|---:|---:|---:|
-| [`billing-openapi`](specs/billing-openapi.yaml) | OpenAPI 3.0 YAML | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 21 |
-| [`deploy-ops-openapi`](specs/deploy-ops-openapi.yaml) | OpenAPI 3.0 YAML | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 18 |
-| [`calendar-booking`](specs/calendar-booking.json) | MCP JSON | 5/10 (50%) | 10/10 (100%) | **+50 pp** | 5 | 0 | 6 |
-| **Combined (featured)** | **3 specs · 30 tasks** | **7/30 (23.3%)** | **30/30 (100%)** | **+76.7 pp** | **23** | **0** | **45** |
+| Spec | Format | Models Recorded | Before | After | Delta | Fixed | Regressions | Schema Edits |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| [`billing-openapi`](specs/billing-openapi.yaml) | OpenAPI 3.0 YAML | **3 models (OpenRouter):** `nemotron-3.5-lightning`, `toolcall`, `lfm-3-1.7b` | 2/30 (6.7%) | 30/30 (100%) | **+93.3 pp** | 28 | 0 | 24 |
+| [`deploy-ops-openapi`](specs/deploy-ops-openapi.yaml) | OpenAPI 3.0 YAML | `qwen3.5:9b` (local Ollama) | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 18 |
+| [`calendar-booking`](specs/calendar-booking.json) | MCP JSON | `qwen3.5:9b` (local Ollama) | 5/10 (50%) | 10/10 (100%) | **+50 pp** | 5 | 0 | 6 |
 
-*(Also recorded in [`src/lib/fixtures/github-mcp.json`](src/lib/fixtures/github-mcp.json): `github-mcp` scored 10/10 → 10/10 with 0 unnecessary edits, so it was swapped out of the 3 featured cards in favor of `deploy-ops-openapi`.)*
+Per-model breakdown on the flagship 3-model **`billing-openapi`** race (2026-12-21, 0 API errors across 60 calls):
+- `nvidia/nemotron-3.5-lightning:free`: **0/10 (0%) → 10/10 (100%)**
+- `scaledown/toolcall:free`: **1/10 (10%) → 10/10 (100%)**
+- `liquid/lfm-3-1.7b:free`: **1/10 (10%) → 10/10 (100%)**
+
+*(Also recorded in [`src/lib/fixtures/github-mcp.json`](src/lib/fixtures/github-mcp.json): `github-mcp` scored 10/10 → 10/10 on `qwen3.5:9b` with 0 unnecessary edits, so it was swapped out of the 3 featured cards in favor of `deploy-ops-openapi`.)*
 
 Every auto-generated patch passed all 3 safety invariants enforced by [`src/lib/arena/patcher.ts`](src/lib/arena/patcher.ts):
 - **`validJsonSchema = PASS`** (compiled via `ajv`)
