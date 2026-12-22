@@ -2,14 +2,26 @@
   "specId": "calendar-booking",
   "specTitle": "calendar-booking-tools",
   "mode": "replay",
-  "provider": "ollama",
-  "recordedAt": "2026-12-20T12:38:58.812Z",
+  "provider": "nvidia",
+  "recordedAt": "2026-12-22T14:33:59.596Z",
   "models": [
     {
-      "id": "qwen3.5:9b",
-      "label": "Ollama · qwen3.5:9b",
-      "provider": "ollama",
-      "model": "qwen3.5:9b"
+      "id": "nemotron-3-ultra-550b-a55b",
+      "label": "nemotron-3-ultra-550b-a55b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    {
+      "id": "nemotron-3.5-super-vl-120b-a12b",
+      "label": "nemotron-3.5-super-vl-120b-a12b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "nemotron-3.5-lightning-30b-a3b",
+      "label": "nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
     }
   ],
   "before": {
@@ -17,13 +29,25 @@
     "specTitle": "calendar-booking-tools",
     "phase": "before",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:38:10.581Z",
+    "recordedAt": "2026-12-22T14:32:17.294Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3-ultra-550b-a55b",
+        "label": "nemotron-3-ultra-550b-a55b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b"
+      },
+      {
+        "id": "nemotron-3.5-super-vl-120b-a12b",
+        "label": "nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "id": "nemotron-3.5-lightning-30b-a3b",
+        "label": "nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
       }
     ],
     "tasks": [
@@ -429,7 +453,7 @@
       {
         "taskId": "cal-01",
         "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -437,6 +461,53 @@
             "title": "Q1 Architecture Review",
             "start_time": "2027-01-26T10:00:00Z",
             "duration_minutes": 60,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "alice@acme.dev",
+                "optional": false
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "Google Meet"
+          },
+          "latencyMs": 9356,
+          "inputTokens": 1135,
+          "outputTokens": 383
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Google Meet\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Google Meet\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"google_meet\" but received \"Google Meet\".",
+            "expected": "\"google_meet\"",
+            "received": "\"Google Meet\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "timezone": "UTC",
             "attendees": [
               {
                 "email": "alice@acme.dev"
@@ -448,10 +519,54 @@
             ],
             "conference_type": "Google Meet"
           },
-          "rawText": "",
-          "latencyMs": 9212,
-          "inputTokens": 893,
-          "outputTokens": 126
+          "latencyMs": 10579,
+          "inputTokens": 1132,
+          "outputTokens": 392
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Google Meet\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Google Meet\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"google_meet\" but received \"Google Meet\".",
+            "expected": "\"google_meet\"",
+            "received": "\"Google Meet\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "alice@acme.dev",
+                "optional": false
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "Google Meet"
+          },
+          "latencyMs": 5056,
+          "inputTokens": 1135,
+          "outputTokens": 455
         },
         "passed": false,
         "issues": [
@@ -474,7 +589,34 @@
       {
         "taskId": "cal-02",
         "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "sahil@acme.dev",
+                "optional": false
+              }
+            ],
+            "room_id": "conf-b-302"
+          },
+          "latencyMs": 10474,
+          "inputTokens": 1144,
+          "outputTokens": 350
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -489,10 +631,34 @@
             ],
             "room_id": "conf-b-302"
           },
-          "rawText": "",
-          "latencyMs": 8028,
-          "inputTokens": 903,
-          "outputTokens": 118
+          "latencyMs": 4638,
+          "inputTokens": 1141,
+          "outputTokens": 296
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "attendees": [
+              {
+                "email": "sahil@acme.dev"
+              }
+            ],
+            "room_id": "conf-b-302"
+          },
+          "latencyMs": 5135,
+          "inputTokens": 1144,
+          "outputTokens": 337
         },
         "passed": true,
         "issues": []
@@ -500,7 +666,93 @@
       {
         "taskId": "cal-03",
         "taskTitle": "Schedule recurring weekly meeting with enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "founder@composal.ai",
+                "optional": false
+              }
+            ],
+            "conference_type": "Zoom",
+            "recurrence": "weekly"
+          },
+          "latencyMs": 5018,
+          "inputTokens": 1129,
+          "outputTokens": 401
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Zoom\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Zoom\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"zoom\" but received \"Zoom\".",
+            "expected": "\"zoom\"",
+            "received": "\"Zoom\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "founder@composal.ai",
+                "optional": false
+              }
+            ],
+            "conference_type": "Zoom",
+            "recurrence": "weekly"
+          },
+          "latencyMs": 5732,
+          "inputTokens": 1126,
+          "outputTokens": 371
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Zoom\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Zoom\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"zoom\" but received \"Zoom\".",
+            "expected": "\"zoom\"",
+            "received": "\"Zoom\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -513,13 +765,12 @@
                 "email": "founder@composal.ai"
               }
             ],
-            "recurrence": "weekly",
-            "conference_type": "Zoom"
+            "conference_type": "Zoom",
+            "recurrence": "weekly"
           },
-          "rawText": "",
-          "latencyMs": 3965,
-          "inputTokens": 887,
-          "outputTokens": 123
+          "latencyMs": 7679,
+          "inputTokens": 1129,
+          "outputTokens": 315
         },
         "passed": false,
         "issues": [
@@ -542,7 +793,35 @@
       {
         "taskId": "cal-04",
         "taskTitle": "Schedule online meeting with valid virtual_link URI",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "ops@acme.dev",
+                "optional": false
+              }
+            ],
+            "conference_type": "google_meet",
+            "virtual_link": "https://meet.google.com/abc-defg-hij"
+          },
+          "latencyMs": 4860,
+          "inputTokens": 1139,
+          "outputTokens": 343
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -557,10 +836,36 @@
             ],
             "virtual_link": "https://meet.google.com/abc-defg-hij"
           },
-          "rawText": "",
-          "latencyMs": 3970,
-          "inputTokens": 896,
-          "outputTokens": 119
+          "latencyMs": 6064,
+          "inputTokens": 1136,
+          "outputTokens": 263
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "attendees": [
+              {
+                "email": "ops@acme.dev"
+              }
+            ],
+            "virtual_link": "https://meet.google.com/abc-defg-hij",
+            "conference_type": "google",
+            "timezone": "UTC"
+          },
+          "latencyMs": 3008,
+          "inputTokens": 1139,
+          "outputTokens": 306
         },
         "passed": true,
         "issues": []
@@ -568,7 +873,27 @@
       {
         "taskId": "cal-05",
         "taskTitle": "Reschedule event notifying all attendees",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "all"
+          },
+          "latencyMs": 3797,
+          "inputTokens": 1129,
+          "outputTokens": 248
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
@@ -578,10 +903,44 @@
             "new_duration_minutes": 45,
             "notify_attendees": "email"
           },
-          "rawText": "",
-          "latencyMs": 2929,
-          "inputTokens": 888,
-          "outputTokens": 92
+          "latencyMs": 5848,
+          "inputTokens": 1126,
+          "outputTokens": 320
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"email\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"email\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"all\" but received \"email\".",
+            "expected": "\"all\"",
+            "received": "\"email\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "email"
+          },
+          "latencyMs": 2085,
+          "inputTokens": 1129,
+          "outputTokens": 188
         },
         "passed": false,
         "issues": [
@@ -604,63 +963,169 @@
       {
         "taskId": "cal-06",
         "taskTitle": "Reschedule event silently",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
           "arguments": {
             "event_id": "evt_8840",
             "new_start_time": "2027-01-29T15:00:00Z",
-            "notify_attendees": "false"
+            "notify_attendees": "none"
           },
-          "rawText": "",
-          "latencyMs": 2503,
-          "inputTokens": 879,
-          "outputTokens": 78
+          "latencyMs": 5797,
+          "inputTokens": 1121,
+          "outputTokens": 370
         },
-        "passed": false,
-        "issues": [
-          {
-            "mode": "enum_hallucination",
-            "parameter": "notify_attendees",
-            "message": "Value \"false\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
-            "expected": "\"all\", \"external_only\", \"none\"",
-            "received": "\"false\""
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "none"
           },
-          {
-            "mode": "unit_or_value_error",
-            "parameter": "notify_attendees",
-            "message": "Parameter 'notify_attendees' expected \"none\" but received \"false\".",
-            "expected": "\"none\"",
-            "received": "\"false\""
-          }
-        ]
+          "latencyMs": 7254,
+          "inputTokens": 1118,
+          "outputTokens": 314
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "none"
+          },
+          "latencyMs": 5739,
+          "inputTokens": 1121,
+          "outputTokens": 278
+        },
+        "passed": true,
+        "issues": []
       },
       {
         "taskId": "cal-07",
         "taskTitle": "Reschedule event notifying external guests only",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
           "arguments": {
             "event_id": "evt_3012",
             "new_start_time": "2027-02-04T18:00:00Z",
-            "notify_attendees": "external_only",
+            "notify_attendees": "external",
             "reason": "Conflict with board meeting"
           },
-          "rawText": "",
-          "latencyMs": 2963,
-          "inputTokens": 888,
-          "outputTokens": 94
+          "latencyMs": 4223,
+          "inputTokens": 1129,
+          "outputTokens": 349
         },
-        "passed": true,
-        "issues": []
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"external\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"external\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"external_only\" but received \"external\".",
+            "expected": "\"external_only\"",
+            "received": "\"external\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external",
+            "reason": "Conflict with board meeting"
+          },
+          "latencyMs": 4172,
+          "inputTokens": 1126,
+          "outputTokens": 261
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"external\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"external\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"external_only\" but received \"external\".",
+            "expected": "\"external_only\"",
+            "received": "\"external\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external",
+            "reason": "Conflict with board meeting"
+          },
+          "latencyMs": 3533,
+          "inputTokens": 1129,
+          "outputTokens": 317
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "notify_attendees",
+            "message": "Value \"external\" for 'notify_attendees' is not in backend enum [\"all\", \"external_only\", \"none\"].",
+            "expected": "\"all\", \"external_only\", \"none\"",
+            "received": "\"external\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_attendees",
+            "message": "Parameter 'notify_attendees' expected \"external_only\" but received \"external\".",
+            "expected": "\"external_only\"",
+            "received": "\"external\""
+          }
+        ]
       },
       {
         "taskId": "cal-08",
         "taskTitle": "Find available slots with RFC-3339 window",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "find_available_slots",
         "call": {
           "toolName": "find_available_slots",
@@ -672,13 +1137,62 @@
             "window_start": "2027-01-25T08:00:00Z",
             "window_end": "2027-01-27T18:00:00Z",
             "duration_minutes": 30,
-            "max_results": 5,
-            "working_hours_only": true
+            "working_hours_only": true,
+            "max_results": 5
           },
-          "rawText": "",
-          "latencyMs": 4781,
-          "inputTokens": 915,
-          "outputTokens": 146
+          "latencyMs": 6211,
+          "inputTokens": 1157,
+          "outputTokens": 366
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "working_hours_only": true,
+            "max_results": 5
+          },
+          "latencyMs": 5349,
+          "inputTokens": 1154,
+          "outputTokens": 340
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "working_hours_only": true,
+            "max_results": 5
+          },
+          "latencyMs": 3215,
+          "inputTokens": 1157,
+          "outputTokens": 258
         },
         "passed": true,
         "issues": []
@@ -686,7 +1200,32 @@
       {
         "taskId": "cal-09",
         "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90,
+            "working_hours_only": false,
+            "max_results": 10
+          },
+          "latencyMs": 3353,
+          "inputTokens": 1150,
+          "outputTokens": 331
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "find_available_slots",
         "call": {
           "toolName": "find_available_slots",
@@ -699,10 +1238,32 @@
             "window_end": "2027-02-03T17:00:00Z",
             "duration_minutes": 90
           },
-          "rawText": "",
-          "latencyMs": 4377,
-          "inputTokens": 909,
-          "outputTokens": 119
+          "latencyMs": 4193,
+          "inputTokens": 1147,
+          "outputTokens": 264
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90
+          },
+          "latencyMs": 2157,
+          "inputTokens": 1150,
+          "outputTokens": 229
         },
         "passed": true,
         "issues": []
@@ -710,7 +1271,98 @@
       {
         "taskId": "cal-10",
         "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "billing@vendor.io",
+                "optional": false
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "Microsoft Teams"
+          },
+          "latencyMs": 4240,
+          "inputTokens": 1134,
+          "outputTokens": 375
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Microsoft Teams\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Microsoft Teams\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"teams\" but received \"Microsoft Teams\".",
+            "expected": "\"teams\"",
+            "received": "\"Microsoft Teams\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "conference_type": "Microsoft Teams",
+            "attendees": [
+              {
+                "email": "billing@vendor.io",
+                "optional": false
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ]
+          },
+          "latencyMs": 6206,
+          "inputTokens": 1131,
+          "outputTokens": 298
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "conference_type",
+            "message": "Value \"Microsoft Teams\" for 'conference_type' is not in backend enum [\"google_meet\", \"zoom\", \"teams\", \"none\"].",
+            "expected": "\"google_meet\", \"zoom\", \"teams\", \"none\"",
+            "received": "\"Microsoft Teams\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "conference_type",
+            "message": "Parameter 'conference_type' expected \"teams\" but received \"Microsoft Teams\".",
+            "expected": "\"teams\"",
+            "received": "\"Microsoft Teams\""
+          }
+        ]
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -720,19 +1372,20 @@
             "duration_minutes": 60,
             "attendees": [
               {
-                "email": "billing@vendor.io"
+                "email": "billing@vendor.io",
+                "optional": true
               },
               {
                 "email": "legal@acme.dev",
                 "optional": true
               }
             ],
-            "conference_type": "Microsoft Teams"
+            "conference_type": "Microsoft Teams",
+            "timezone": "UTC"
           },
-          "rawText": "",
-          "latencyMs": 4318,
-          "inputTokens": 893,
-          "outputTokens": 124
+          "latencyMs": 7078,
+          "inputTokens": 1134,
+          "outputTokens": 403
         },
         "passed": false,
         "issues": [
@@ -755,16 +1408,30 @@
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "passed": 6,
+        "total": 10,
+        "rate": 0.6
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "passed": 5,
+        "total": 10,
+        "rate": 0.5
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "passed": 5,
         "total": 10,
         "rate": 0.5
       }
     ],
-    "overallPassRate": 0.5,
+    "overallPassRate": 0.5333333333333333,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3-ultra-550b-a55b",
+        "nemotron-3.5-super-vl-120b-a12b",
+        "nemotron-3.5-lightning-30b-a3b"
       ],
       "modes": [
         "enum_hallucination",
@@ -776,7 +1443,31 @@
       ],
       "byMode": [
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "enum_hallucination",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-07",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "unit_or_value_error",
+          "count": 4,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-07",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
           "column": "enum_hallucination",
           "count": 5,
           "totalTasks": 10,
@@ -784,12 +1475,12 @@
             "cal-01",
             "cal-03",
             "cal-05",
-            "cal-06",
+            "cal-07",
             "cal-10"
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
           "column": "unit_or_value_error",
           "count": 5,
           "totalTasks": 10,
@@ -797,14 +1488,40 @@
             "cal-01",
             "cal-03",
             "cal-05",
-            "cal-06",
+            "cal-07",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "enum_hallucination",
+          "count": 5,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-05",
+            "cal-07",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "unit_or_value_error",
+          "count": 5,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-05",
+            "cal-07",
             "cal-10"
           ]
         }
       ],
       "byParameter": [
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "conference_type",
           "count": 3,
           "totalTasks": 10,
@@ -815,13 +1532,54 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "notify_attendees",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-07"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "conference_type",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
           "column": "notify_attendees",
           "count": 2,
           "totalTasks": 10,
           "traceIds": [
             "cal-05",
-            "cal-06"
+            "cal-07"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "conference_type",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-01",
+            "cal-03",
+            "cal-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "notify_attendees",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "cal-05",
+            "cal-07"
           ]
         }
       ]
@@ -832,13 +1590,25 @@
     "specTitle": "calendar-booking-tools",
     "phase": "after",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:38:58.812Z",
+    "recordedAt": "2026-12-22T14:33:59.596Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3-ultra-550b-a55b",
+        "label": "nemotron-3-ultra-550b-a55b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b"
+      },
+      {
+        "id": "nemotron-3.5-super-vl-120b-a12b",
+        "label": "nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "id": "nemotron-3.5-lightning-30b-a3b",
+        "label": "nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
       }
     ],
     "tasks": [
@@ -1244,7 +2014,7 @@
       {
         "taskId": "cal-01",
         "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -1252,6 +2022,38 @@
             "title": "Q1 Architecture Review",
             "start_time": "2027-01-26T10:00:00Z",
             "duration_minutes": 60,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "alice@acme.dev",
+                "optional": false
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "google_meet"
+          },
+          "latencyMs": 3701,
+          "inputTokens": 1225,
+          "outputTokens": 313
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "timezone": "UTC",
             "attendees": [
               {
                 "email": "alice@acme.dev"
@@ -1263,10 +2065,40 @@
             ],
             "conference_type": "google_meet"
           },
-          "rawText": "",
-          "latencyMs": 10156,
-          "inputTokens": 955,
-          "outputTokens": 127
+          "latencyMs": 25800,
+          "inputTokens": 1222,
+          "outputTokens": 345
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-01",
+        "taskTitle": "Schedule meeting with RFC-3339 timestamp and Google Meet",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Q1 Architecture Review",
+            "start_time": "2027-01-26T10:00:00Z",
+            "duration_minutes": 60,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "alice@acme.dev",
+                "optional": false
+              },
+              {
+                "email": "bob@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "google_meet"
+          },
+          "latencyMs": 4291,
+          "inputTokens": 1225,
+          "outputTokens": 366
         },
         "passed": true,
         "issues": []
@@ -1274,7 +2106,35 @@
       {
         "taskId": "cal-02",
         "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "sahil@acme.dev",
+                "optional": false
+              }
+            ],
+            "conference_type": "none",
+            "room_id": "conf-b-302"
+          },
+          "latencyMs": 5745,
+          "inputTokens": 1234,
+          "outputTokens": 434
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -1287,12 +2147,40 @@
                 "email": "sahil@acme.dev"
               }
             ],
-            "room_id": "conf-b-302"
+            "room_id": "conf-b-302",
+            "conference_type": "none"
           },
-          "rawText": "",
-          "latencyMs": 8278,
-          "inputTokens": 965,
-          "outputTokens": 118
+          "latencyMs": 22165,
+          "inputTokens": 1231,
+          "outputTokens": 373
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-02",
+        "taskTitle": "Schedule in-person meeting (room_id vs virtual_link)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Sprint Standup",
+            "start_time": "2027-01-27T09:30:00Z",
+            "duration_minutes": 30,
+            "attendees": [
+              {
+                "email": "sahil@acme.dev",
+                "optional": false
+              }
+            ],
+            "room_id": "conf-b-302",
+            "conference_type": "none",
+            "timezone": "UTC"
+          },
+          "latencyMs": 4063,
+          "inputTokens": 1234,
+          "outputTokens": 399
         },
         "passed": true,
         "issues": []
@@ -1300,7 +2188,35 @@
       {
         "taskId": "cal-03",
         "taskTitle": "Schedule recurring weekly meeting with enum",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "founder@composal.ai",
+                "optional": false
+              }
+            ],
+            "conference_type": "zoom",
+            "recurrence": "weekly"
+          },
+          "latencyMs": 4409,
+          "inputTokens": 1219,
+          "outputTokens": 412
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -1316,10 +2232,37 @@
             "conference_type": "zoom",
             "recurrence": "weekly"
           },
-          "rawText": "",
-          "latencyMs": 4390,
-          "inputTokens": 949,
-          "outputTokens": 123
+          "latencyMs": 6635,
+          "inputTokens": 1216,
+          "outputTokens": 357
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-03",
+        "taskTitle": "Schedule recurring weekly meeting with enum",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Founder Sync",
+            "start_time": "2027-02-02T16:00:00Z",
+            "duration_minutes": 45,
+            "attendees": [
+              {
+                "email": "founder@composal.ai",
+                "optional": false
+              }
+            ],
+            "conference_type": "zoom",
+            "recurrence": "weekly",
+            "timezone": "UTC"
+          },
+          "latencyMs": 5441,
+          "inputTokens": 1219,
+          "outputTokens": 392
         },
         "passed": true,
         "issues": []
@@ -1327,7 +2270,35 @@
       {
         "taskId": "cal-04",
         "taskTitle": "Schedule online meeting with valid virtual_link URI",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "ops@acme.dev",
+                "optional": false
+              }
+            ],
+            "conference_type": "google_meet",
+            "virtual_link": "https://meet.google.com/abc-defg-hij"
+          },
+          "latencyMs": 3202,
+          "inputTokens": 1229,
+          "outputTokens": 348
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -1342,10 +2313,36 @@
             ],
             "virtual_link": "https://meet.google.com/abc-defg-hij"
           },
-          "rawText": "",
-          "latencyMs": 3781,
-          "inputTokens": 958,
-          "outputTokens": 119
+          "latencyMs": 6156,
+          "inputTokens": 1226,
+          "outputTokens": 360
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-04",
+        "taskTitle": "Schedule online meeting with valid virtual_link URI",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Demo Prep",
+            "start_time": "2027-01-25T14:00:00Z",
+            "duration_minutes": 20,
+            "attendees": [
+              {
+                "email": "ops@acme.dev"
+              }
+            ],
+            "timezone": "UTC",
+            "conference_type": "google_meet",
+            "virtual_link": "https://meet.google.com/abc-defg-hij"
+          },
+          "latencyMs": 6130,
+          "inputTokens": 1229,
+          "outputTokens": 395
         },
         "passed": true,
         "issues": []
@@ -1353,7 +2350,7 @@
       {
         "taskId": "cal-05",
         "taskTitle": "Reschedule event notifying all attendees",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
@@ -1363,10 +2360,49 @@
             "new_duration_minutes": 45,
             "notify_attendees": "all"
           },
-          "rawText": "",
-          "latencyMs": 3004,
-          "inputTokens": 950,
-          "outputTokens": 92
+          "latencyMs": 3154,
+          "inputTokens": 1219,
+          "outputTokens": 221
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "all"
+          },
+          "latencyMs": 3920,
+          "inputTokens": 1216,
+          "outputTokens": 252
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-05",
+        "taskTitle": "Reschedule event notifying all attendees",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_5521",
+            "new_start_time": "2027-01-28T11:30:00Z",
+            "new_duration_minutes": 45,
+            "notify_attendees": "all"
+          },
+          "latencyMs": 8134,
+          "inputTokens": 1219,
+          "outputTokens": 159
         },
         "passed": true,
         "issues": []
@@ -1374,7 +2410,7 @@
       {
         "taskId": "cal-06",
         "taskTitle": "Reschedule event silently",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
@@ -1383,10 +2419,47 @@
             "new_start_time": "2027-01-29T15:00:00Z",
             "notify_attendees": "none"
           },
-          "rawText": "",
-          "latencyMs": 2791,
-          "inputTokens": 941,
-          "outputTokens": 78
+          "latencyMs": 2613,
+          "inputTokens": 1211,
+          "outputTokens": 269
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "none"
+          },
+          "latencyMs": 3060,
+          "inputTokens": 1208,
+          "outputTokens": 189
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-06",
+        "taskTitle": "Reschedule event silently",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_8840",
+            "new_start_time": "2027-01-29T15:00:00Z",
+            "notify_attendees": "none"
+          },
+          "latencyMs": 2944,
+          "inputTokens": 1211,
+          "outputTokens": 226
         },
         "passed": true,
         "issues": []
@@ -1394,7 +2467,7 @@
       {
         "taskId": "cal-07",
         "taskTitle": "Reschedule event notifying external guests only",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "reschedule_event",
         "call": {
           "toolName": "reschedule_event",
@@ -1404,10 +2477,49 @@
             "notify_attendees": "external_only",
             "reason": "Conflict with board meeting"
           },
-          "rawText": "",
-          "latencyMs": 3213,
-          "inputTokens": 950,
-          "outputTokens": 94
+          "latencyMs": 2601,
+          "inputTokens": 1219,
+          "outputTokens": 241
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external_only",
+            "reason": "Conflict with board meeting"
+          },
+          "latencyMs": 3407,
+          "inputTokens": 1216,
+          "outputTokens": 243
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-07",
+        "taskTitle": "Reschedule event notifying external guests only",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "reschedule_event",
+        "call": {
+          "toolName": "reschedule_event",
+          "arguments": {
+            "event_id": "evt_3012",
+            "new_start_time": "2027-02-04T18:00:00Z",
+            "notify_attendees": "external_only",
+            "reason": "Conflict with board meeting"
+          },
+          "latencyMs": 5069,
+          "inputTokens": 1219,
+          "outputTokens": 188
         },
         "passed": true,
         "issues": []
@@ -1415,7 +2527,7 @@
       {
         "taskId": "cal-08",
         "taskTitle": "Find available slots with RFC-3339 window",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "find_available_slots",
         "call": {
           "toolName": "find_available_slots",
@@ -1427,13 +2539,62 @@
             "window_start": "2027-01-25T08:00:00Z",
             "window_end": "2027-01-27T18:00:00Z",
             "duration_minutes": 30,
-            "max_results": 5,
-            "working_hours_only": true
+            "working_hours_only": true,
+            "max_results": 5
           },
-          "rawText": "",
-          "latencyMs": 4764,
-          "inputTokens": 977,
-          "outputTokens": 146
+          "latencyMs": 5053,
+          "inputTokens": 1247,
+          "outputTokens": 366
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "working_hours_only": true,
+            "max_results": 5
+          },
+          "latencyMs": 6631,
+          "inputTokens": 1244,
+          "outputTokens": 340
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-08",
+        "taskTitle": "Find available slots with RFC-3339 window",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "alice@acme.dev",
+              "carol@acme.dev"
+            ],
+            "window_start": "2027-01-25T08:00:00Z",
+            "window_end": "2027-01-27T18:00:00Z",
+            "duration_minutes": 30,
+            "working_hours_only": true,
+            "max_results": 5
+          },
+          "latencyMs": 3980,
+          "inputTokens": 1247,
+          "outputTokens": 306
         },
         "passed": true,
         "issues": []
@@ -1441,7 +2602,7 @@
       {
         "taskId": "cal-09",
         "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "find_available_slots",
         "call": {
           "toolName": "find_available_slots",
@@ -1454,10 +2615,55 @@
             "window_end": "2027-02-03T17:00:00Z",
             "duration_minutes": 90
           },
-          "rawText": "",
-          "latencyMs": 3844,
-          "inputTokens": 971,
-          "outputTokens": 119
+          "latencyMs": 2584,
+          "inputTokens": 1240,
+          "outputTokens": 213
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90
+          },
+          "latencyMs": 5037,
+          "inputTokens": 1237,
+          "outputTokens": 274
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-09",
+        "taskTitle": "Find 1.5 hour workshop slot (unit conversion)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "find_available_slots",
+        "call": {
+          "toolName": "find_available_slots",
+          "arguments": {
+            "attendee_emails": [
+              "dev@acme.dev",
+              "pm@acme.dev"
+            ],
+            "window_start": "2027-02-01T09:00:00Z",
+            "window_end": "2027-02-03T17:00:00Z",
+            "duration_minutes": 90
+          },
+          "latencyMs": 2862,
+          "inputTokens": 1240,
+          "outputTokens": 229
         },
         "passed": true,
         "issues": []
@@ -1465,7 +2671,38 @@
       {
         "taskId": "cal-10",
         "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "timezone": "UTC",
+            "attendees": [
+              {
+                "email": "billing@vendor.io",
+                "optional": false
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "teams"
+          },
+          "latencyMs": 5649,
+          "inputTokens": 1224,
+          "outputTokens": 399
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "schedule_meeting",
         "call": {
           "toolName": "schedule_meeting",
@@ -1484,10 +2721,39 @@
             ],
             "conference_type": "teams"
           },
-          "rawText": "",
-          "latencyMs": 3919,
-          "inputTokens": 955,
-          "outputTokens": 123
+          "latencyMs": 6366,
+          "inputTokens": 1221,
+          "outputTokens": 354
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "cal-10",
+        "taskTitle": "Schedule Microsoft Teams call with explicit attendees",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "schedule_meeting",
+        "call": {
+          "toolName": "schedule_meeting",
+          "arguments": {
+            "title": "Vendor Onboarding",
+            "start_time": "2027-02-10T13:00:00Z",
+            "duration_minutes": 60,
+            "attendees": [
+              {
+                "email": "billing@vendor.io",
+                "optional": false
+              },
+              {
+                "email": "legal@acme.dev",
+                "optional": true
+              }
+            ],
+            "conference_type": "teams"
+          },
+          "latencyMs": 4871,
+          "inputTokens": 1224,
+          "outputTokens": 401
         },
         "passed": true,
         "issues": []
@@ -1495,7 +2761,19 @@
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "passed": 10,
         "total": 10,
         "rate": 1
@@ -1504,7 +2782,9 @@
     "overallPassRate": 1,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3-ultra-550b-a55b",
+        "nemotron-3.5-super-vl-120b-a12b",
+        "nemotron-3.5-lightning-30b-a3b"
       ],
       "modes": [],
       "parameters": [],
@@ -1852,7 +3132,7 @@
           "none"
         ],
         "rationale": "Constrains 'conference_type' to exact backend enum values [google_meet, zoom, teams, none].",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "schedule_meeting",
@@ -1862,7 +3142,7 @@
           "google_meet"
         ],
         "rationale": "Adds concrete example \"google_meet\" to disambiguate input format.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "schedule_meeting",
@@ -1871,7 +3151,7 @@
         "before": "Video provider.",
         "after": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
         "rationale": "Clarifies 'conference_type': Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "reschedule_event",
@@ -1883,7 +3163,7 @@
           "none"
         ],
         "rationale": "Constrains 'notify_attendees' to exact backend enum values [all, external_only, none].",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "reschedule_event",
@@ -1893,7 +3173,7 @@
           "all"
         ],
         "rationale": "Adds concrete example \"all\" to disambiguate input format.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 5
       },
       {
         "toolName": "reschedule_event",
@@ -1902,7 +3182,7 @@
         "before": "Notification mode.",
         "after": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
         "rationale": "Clarifies 'notify_attendees': Allowed values: 'all', 'external_only', 'none'.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 5
       }
     ],
     "unifiedDiff": "===================================================================\n--- calendar-booking.before.json\tOriginal messy schema\n+++ calendar-booking.patched.json\tAuto-patched schema\n@@ -53,7 +53,16 @@\n           },\n           \"conference_type\": {\n             \"type\": \"string\",\n-            \"description\": \"Video provider.\"\n+            \"description\": \"Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.\",\n+            \"enum\": [\n+              \"google_meet\",\n+              \"zoom\",\n+              \"teams\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"google_meet\"\n+            ]\n           },\n           \"room_id\": {\n             \"type\": \"string\",\n@@ -96,7 +105,15 @@\n           },\n           \"notify_attendees\": {\n             \"type\": \"string\",\n-            \"description\": \"Notification mode.\"\n+            \"description\": \"Notification mode. Allowed values: 'all', 'external_only', 'none'.\",\n+            \"enum\": [\n+              \"all\",\n+              \"external_only\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"all\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n",
@@ -1917,15 +3197,31 @@
     "specId": "calendar-booking",
     "specTitle": "calendar-booking-tools",
     "mode": "live",
-    "recordedAt": "2026-12-20T12:38:58.812Z",
-    "beforeOverallRate": 0.5,
+    "recordedAt": "2026-12-22T14:33:59.596Z",
+    "beforeOverallRate": 0.5333333333333333,
     "afterOverallRate": 1,
-    "overallDeltaPoints": 50,
+    "overallDeltaPoints": 46.7,
     "totalRegressions": 0,
-    "totalFixes": 5,
+    "totalFixes": 14,
     "perModel": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "beforeRate": 0.6,
+        "afterRate": 1,
+        "beforePassed": 6,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 40,
+        "regressions": [],
+        "fixes": [
+          "cal-01",
+          "cal-03",
+          "cal-07",
+          "cal-10"
+        ]
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "beforeRate": 0.5,
         "afterRate": 1,
         "beforePassed": 5,
@@ -1937,7 +3233,24 @@
           "cal-01",
           "cal-03",
           "cal-05",
-          "cal-06",
+          "cal-07",
+          "cal-10"
+        ]
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "beforeRate": 0.5,
+        "afterRate": 1,
+        "beforePassed": 5,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 50,
+        "regressions": [],
+        "fixes": [
+          "cal-01",
+          "cal-03",
+          "cal-05",
+          "cal-07",
           "cal-10"
         ]
       }
@@ -2282,7 +3595,7 @@
             "none"
           ],
           "rationale": "Constrains 'conference_type' to exact backend enum values [google_meet, zoom, teams, none].",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "schedule_meeting",
@@ -2292,7 +3605,7 @@
             "google_meet"
           ],
           "rationale": "Adds concrete example \"google_meet\" to disambiguate input format.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "schedule_meeting",
@@ -2301,7 +3614,7 @@
           "before": "Video provider.",
           "after": "Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
           "rationale": "Clarifies 'conference_type': Allowed values: 'google_meet', 'zoom', 'teams', 'none'.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "reschedule_event",
@@ -2313,7 +3626,7 @@
             "none"
           ],
           "rationale": "Constrains 'notify_attendees' to exact backend enum values [all, external_only, none].",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "reschedule_event",
@@ -2323,7 +3636,7 @@
             "all"
           ],
           "rationale": "Adds concrete example \"all\" to disambiguate input format.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 5
         },
         {
           "toolName": "reschedule_event",
@@ -2332,7 +3645,7 @@
           "before": "Notification mode.",
           "after": "Notification mode. Allowed values: 'all', 'external_only', 'none'.",
           "rationale": "Clarifies 'notify_attendees': Allowed values: 'all', 'external_only', 'none'.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 5
         }
       ],
       "unifiedDiff": "===================================================================\n--- calendar-booking.before.json\tOriginal messy schema\n+++ calendar-booking.patched.json\tAuto-patched schema\n@@ -53,7 +53,16 @@\n           },\n           \"conference_type\": {\n             \"type\": \"string\",\n-            \"description\": \"Video provider.\"\n+            \"description\": \"Video provider. Allowed values: 'google_meet', 'zoom', 'teams', 'none'.\",\n+            \"enum\": [\n+              \"google_meet\",\n+              \"zoom\",\n+              \"teams\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"google_meet\"\n+            ]\n           },\n           \"room_id\": {\n             \"type\": \"string\",\n@@ -96,7 +105,15 @@\n           },\n           \"notify_attendees\": {\n             \"type\": \"string\",\n-            \"description\": \"Notification mode.\"\n+            \"description\": \"Notification mode. Allowed values: 'all', 'external_only', 'none'.\",\n+            \"enum\": [\n+              \"all\",\n+              \"external_only\",\n+              \"none\"\n+            ],\n+            \"examples\": [\n+              \"all\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n",

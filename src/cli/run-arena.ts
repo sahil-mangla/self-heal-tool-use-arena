@@ -31,6 +31,7 @@ function getCredentials(): ProviderCredentials {
     openai: process.env.OPENAI_API_KEY,
     anthropic: process.env.ANTHROPIC_API_KEY,
     gemini: process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY,
+    nvidia: process.env.NVIDIA_API_KEY,
     ollamaBaseUrl: process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434",
   };
 }
@@ -57,7 +58,7 @@ function resolveModels(): ModelConfig[] {
     }));
   }
 
-  if (provider === "openrouter" && modelsArg) {
+  if ((provider === "openrouter" || provider === "nvidia") && modelsArg) {
     const names = modelsArg
       .split(",")
       .map((s) => s.trim())
@@ -65,7 +66,7 @@ function resolveModels(): ModelConfig[] {
     return names.map((full) => ({
       id: shortModelId(full),
       label: shortModelId(full),
-      provider: "openrouter",
+      provider: provider as "openrouter" | "nvidia",
       model: full,
     }));
   }
@@ -112,10 +113,14 @@ async function main(): Promise<void> {
   }
 
   const creds = getCredentials();
-  if (provider !== "ollama" && !creds.openrouter) {
+  if (provider === "openrouter" && !creds.openrouter) {
     console.error(
-      `\nError: OPENROUTER_API_KEY is not set. Export OPENROUTER_API_KEY, pass --provider ollama --models <model>, or use --dry-run.`,
+      `\nError: OPENROUTER_API_KEY is not set. Export OPENROUTER_API_KEY, pass --provider ollama/nvidia --models <m1,m2,m3>, or use --dry-run.`,
     );
+    process.exit(1);
+  }
+  if (provider === "nvidia" && !creds.nvidia) {
+    console.error(`\nError: NVIDIA_API_KEY is not set.`);
     process.exit(1);
   }
 

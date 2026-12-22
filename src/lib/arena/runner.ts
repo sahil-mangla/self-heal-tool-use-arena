@@ -16,6 +16,7 @@ export interface ProviderCredentials {
   openai?: string;
   anthropic?: string;
   gemini?: string;
+  nvidia?: string;
   ollamaBaseUrl?: string;
 }
 
@@ -50,6 +51,8 @@ function resolveApiKey(provider: LLMProvider, creds: ProviderCredentials): strin
       return creds.anthropic;
     case "gemini":
       return creds.gemini;
+    case "nvidia":
+      return creds.nvidia;
     case "ollama":
       return "local";
   }
@@ -361,6 +364,14 @@ export async function invokeModelForToolCall(
     case "openai":
       return callOpenAiCompatible(
         "https://api.openai.com/v1/chat/completions",
+        apiKey,
+        modelConfig.model,
+        tools,
+        prompt,
+      );
+    case "nvidia":
+      return callOpenAiCompatible(
+        "https://integrate.api.nvidia.com/v1/chat/completions",
         apiKey,
         modelConfig.model,
         tools,

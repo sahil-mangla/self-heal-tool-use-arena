@@ -12,16 +12,17 @@ No auth. No database. No fabricated metrics — replay fixtures are checked dire
 
 Every replay fixture checked into `src/lib/fixtures/` comes from a real run (`temperature: 0`, strict `ajv` + contract validation, zero fabricated metrics, zero HTTP/API errors):
 
-| Spec | Format | Models Recorded | Before | After | Delta | Fixed | Regressions | Schema Edits |
+| Spec | Format | 3 Models Recorded | Before | After | Delta | Fixed | Regressions | Schema Edits |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| [`billing-openapi`](specs/billing-openapi.yaml) | OpenAPI 3.0 YAML | **3 models (OpenRouter):** `nemotron-3.5-lightning`, `toolcall`, `lfm-3-1.7b` | 2/30 (6.7%) | 30/30 (100%) | **+93.3 pp** | 28 | 0 | 24 |
-| [`deploy-ops-openapi`](specs/deploy-ops-openapi.yaml) | OpenAPI 3.0 YAML | `qwen3.5:9b` (local Ollama) | 1/10 (10%) | 10/10 (100%) | **+90 pp** | 9 | 0 | 18 |
-| [`calendar-booking`](specs/calendar-booking.json) | MCP JSON | `qwen3.5:9b` (local Ollama) | 5/10 (50%) | 10/10 (100%) | **+50 pp** | 5 | 0 | 6 |
+| [`billing-openapi`](specs/billing-openapi.yaml) | OpenAPI 3.0 YAML | **OpenRouter:** `nemotron-3.5-lightning`, `toolcall`, `lfm-3-1.7b` | 2/30 (6.7%) | 30/30 (100%) | **+93.3 pp** | 28 | 0 | 24 |
+| [`deploy-ops-openapi`](specs/deploy-ops-openapi.yaml) | OpenAPI 3.0 YAML | **NVIDIA NIM:** `nemotron-3-ultra-550b`, `super-vl-120b`, `lightning-30b` | 3/30 (10.0%) | 29/30 (96.7%) | **+86.7 pp** | 26 | 0 | 18 |
+| [`calendar-booking`](specs/calendar-booking.json) | MCP JSON | **NVIDIA NIM:** `nemotron-3-ultra-550b`, `super-vl-120b`, `lightning-30b` | 16/30 (53.3%) | 30/30 (100%) | **+46.7 pp** | 14 | 0 | 6 |
+| **Combined** | **3 specs · 90 pairs (180 calls)** | **6 distinct models across 3 orgs** | **21/90 (23.3%)** | **89/90 (98.9%)** | **+75.6 pp** | **68** | **0** | **48** |
 
-Per-model breakdown on the flagship 3-model **`billing-openapi`** race (2026-12-21, 0 API errors across 60 calls):
-- `nvidia/nemotron-3.5-lightning:free`: **0/10 (0%) → 10/10 (100%)**
-- `scaledown/toolcall:free`: **1/10 (10%) → 10/10 (100%)**
-- `liquid/lfm-3-1.7b:free`: **1/10 (10%) → 10/10 (100%)**
+Per-model breakdown (**0 HTTP/API errors** across all 180 calls):
+- **`billing-openapi`** (OpenRouter, 2026-12-21): `nemotron-3.5-lightning` **0/10 → 10/10**, `toolcall` **1/10 → 10/10**, `lfm-3-1.7b` **1/10 → 10/10**
+- **`deploy-ops-openapi`** (NVIDIA NIM, 2026-12-22): `nemotron-3-ultra-550b-a55b` **1/10 → 10/10**, `nemotron-3.5-super-vl-120b-a12b` **1/10 → 10/10**, `nemotron-3.5-lightning-30b-a3b` **1/10 → 9/10**
+- **`calendar-booking`** (NVIDIA NIM, 2026-12-22): `nemotron-3-ultra-550b-a55b` **6/10 → 10/10**, `nemotron-3.5-super-vl-120b-a12b` **5/10 → 10/10**, `nemotron-3.5-lightning-30b-a3b` **5/10 → 10/10**
 
 *(Also recorded in [`src/lib/fixtures/github-mcp.json`](src/lib/fixtures/github-mcp.json): `github-mcp` scored 10/10 → 10/10 on `qwen3.5:9b` with 0 unnecessary edits, so it was swapped out of the 3 featured cards in favor of `deploy-ops-openapi`.)*
 

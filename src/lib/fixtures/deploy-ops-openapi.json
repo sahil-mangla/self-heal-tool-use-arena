@@ -2,14 +2,26 @@
   "specId": "deploy-ops-openapi",
   "specTitle": "Cloud Deploy & Incident Ops API",
   "mode": "replay",
-  "provider": "ollama",
-  "recordedAt": "2026-12-21T06:27:28.006Z",
+  "provider": "nvidia",
+  "recordedAt": "2026-12-22T14:30:48.105Z",
   "models": [
     {
-      "id": "qwen3.5:9b",
-      "label": "Ollama · qwen3.5:9b",
-      "provider": "ollama",
-      "model": "qwen3.5:9b"
+      "id": "nemotron-3-ultra-550b-a55b",
+      "label": "nemotron-3-ultra-550b-a55b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    {
+      "id": "nemotron-3.5-super-vl-120b-a12b",
+      "label": "nemotron-3.5-super-vl-120b-a12b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "nemotron-3.5-lightning-30b-a3b",
+      "label": "nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
     }
   ],
   "before": {
@@ -17,13 +29,25 @@
     "specTitle": "Cloud Deploy & Incident Ops API",
     "phase": "before",
     "mode": "live",
-    "recordedAt": "2026-12-21T06:26:41.418Z",
+    "recordedAt": "2026-12-22T14:28:38.773Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3-ultra-550b-a55b",
+        "label": "nemotron-3-ultra-550b-a55b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b"
+      },
+      {
+        "id": "nemotron-3.5-super-vl-120b-a12b",
+        "label": "nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "id": "nemotron-3.5-lightning-30b-a3b",
+        "label": "nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
       }
     ],
     "tasks": [
@@ -567,7 +591,7 @@
       {
         "taskId": "ops-01",
         "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -580,10 +604,85 @@
             "memory_limit_mb": 2048,
             "timeout_seconds": 300
           },
-          "rawText": "",
-          "latencyMs": 17246,
-          "inputTokens": 935,
-          "outputTokens": 115
+          "latencyMs": 5727,
+          "inputTokens": 1219,
+          "outputTokens": 306
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "production",
+            "image_tag": "v2.4.1",
+            "strategy": "canary",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "latencyMs": 5777,
+          "inputTokens": 1215,
+          "outputTokens": 259
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "production",
+            "strategy": "canary",
+            "image_tag": "v2.4.1",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "latencyMs": 6120,
+          "inputTokens": 1219,
+          "outputTokens": 341
         },
         "passed": false,
         "issues": [
@@ -606,7 +705,7 @@
       {
         "taskId": "ops-02",
         "taskTitle": "Deploy with nested health_check probe object",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -616,15 +715,64 @@
             "strategy": "rolling",
             "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
             "health_check": {
-              "expected_status": 200,
+              "path": "/healthz",
               "interval_seconds": 15,
-              "path": "/healthz"
+              "expected_status": 200
             }
           },
-          "rawText": "",
-          "latencyMs": 9925,
-          "inputTokens": 968,
-          "outputTokens": 141
+          "latencyMs": 12103,
+          "inputTokens": 1251,
+          "outputTokens": 396
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "strategy": "rolling",
+            "health_check": {
+              "path": "/healthz",
+              "interval_seconds": 15,
+              "expected_status": 200
+            }
+          },
+          "latencyMs": 6485,
+          "inputTokens": 1247,
+          "outputTokens": 351
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "strategy": "rolling",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "health_check": {
+              "path": "/healthz",
+              "interval_seconds": 15,
+              "expected_status": 200
+            }
+          },
+          "latencyMs": 5211,
+          "inputTokens": 1251,
+          "outputTokens": 393
         },
         "passed": true,
         "issues": []
@@ -632,7 +780,7 @@
       {
         "taskId": "ops-03",
         "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -645,10 +793,113 @@
             "memory_limit_mb": 512,
             "replicas": 6
           },
-          "rawText": "",
-          "latencyMs": 4241,
-          "inputTokens": 946,
-          "outputTokens": 131
+          "latencyMs": 4317,
+          "inputTokens": 1228,
+          "outputTokens": 383
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "strategy",
+            "message": "Value \"blue-green\" for 'strategy' is not in backend enum [\"rolling\", \"canary\", \"blue_green\"].",
+            "expected": "\"rolling\", \"canary\", \"blue_green\"",
+            "received": "\"blue-green\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "strategy",
+            "message": "Parameter 'strategy' expected \"blue_green\" but received \"blue-green\".",
+            "expected": "\"blue_green\"",
+            "received": "\"blue-green\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "production",
+            "image_tag": "v3.0.0",
+            "strategy": "blue-green",
+            "replicas": 6,
+            "memory_limit_mb": 512,
+            "scheduled_at": "2027-01-26T02:30:00Z"
+          },
+          "latencyMs": 5783,
+          "inputTokens": 1224,
+          "outputTokens": 373
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "strategy",
+            "message": "Value \"blue-green\" for 'strategy' is not in backend enum [\"rolling\", \"canary\", \"blue_green\"].",
+            "expected": "\"rolling\", \"canary\", \"blue_green\"",
+            "received": "\"blue-green\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "strategy",
+            "message": "Parameter 'strategy' expected \"blue_green\" but received \"blue-green\".",
+            "expected": "\"blue_green\"",
+            "received": "\"blue-green\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "production",
+            "image_tag": "v3.0.0",
+            "strategy": "blue-green",
+            "replicas": 6,
+            "memory_limit_mb": 512,
+            "scheduled_at": "2027-01-26T02:30:00Z"
+          },
+          "latencyMs": 5322,
+          "inputTokens": 1228,
+          "outputTokens": 311
         },
         "passed": false,
         "issues": [
@@ -685,20 +936,89 @@
       {
         "taskId": "ops-04",
         "taskTitle": "Deploy to development environment (enum shorthand)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
           "arguments": {
             "service": "billing-cron",
             "environment": "development",
-            "strategy": "rolling",
-            "image_tag": "dev-latest"
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
           },
-          "rawText": "",
-          "latencyMs": 2091,
-          "inputTokens": 915,
-          "outputTokens": 67
+          "latencyMs": 3054,
+          "inputTokens": 1197,
+          "outputTokens": 196
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "development",
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
+          },
+          "latencyMs": 6289,
+          "inputTokens": 1193,
+          "outputTokens": 352
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "development",
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
+          },
+          "latencyMs": 2202,
+          "inputTokens": 1197,
+          "outputTokens": 197
         },
         "passed": false,
         "issues": [
@@ -721,7 +1041,7 @@
       {
         "taskId": "ops-05",
         "taskTitle": "Immediate production rollback with enum mode",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -729,22 +1049,15 @@
             "service": "checkout-api",
             "environment": "production",
             "target_release": "rel-2026-12-19",
+            "rollback_mode": "immediate",
             "reason": "error rates spiked above 5%"
           },
-          "rawText": "",
-          "latencyMs": 2602,
-          "inputTokens": 924,
-          "outputTokens": 80
+          "latencyMs": 8043,
+          "inputTokens": 1208,
+          "outputTokens": 294
         },
         "passed": false,
         "issues": [
-          {
-            "mode": "missing_required",
-            "parameter": "rollback_mode",
-            "message": "Missing required parameter 'rollback_mode'.",
-            "expected": "present",
-            "received": "undefined"
-          },
           {
             "mode": "enum_hallucination",
             "parameter": "environment",
@@ -762,9 +1075,132 @@
         ]
       },
       {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "production",
+            "target_release": "rel-2026-12-19",
+            "rollback_mode": "immediate",
+            "reason": "error rates spiked above 5%"
+          },
+          "latencyMs": 5790,
+          "inputTokens": 1204,
+          "outputTokens": 358
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "production",
+            "target_release": "rel-2026-12-19",
+            "rollback_mode": "traffic",
+            "reason": "error rates spiked above 5%"
+          },
+          "latencyMs": 3433,
+          "inputTokens": 1208,
+          "outputTokens": 254
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"traffic\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"traffic\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"immediate\" but received \"traffic\".",
+            "expected": "\"immediate\"",
+            "received": "\"traffic\""
+          }
+        ]
+      },
+      {
         "taskId": "ops-06",
         "taskTitle": "Gradual canary drain rollback with drain seconds",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "canary",
+            "reason": "Revert to previous stable release",
+            "drain_seconds": 120
+          },
+          "latencyMs": 4730,
+          "inputTokens": 1202,
+          "outputTokens": 323
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"canary\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"canary\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"canary_drain\" but received \"canary\".",
+            "expected": "\"canary_drain\"",
+            "received": "\"canary\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -773,12 +1209,49 @@
             "environment": "staging",
             "target_release": "rel-1.9.8",
             "rollback_mode": "drain",
+            "reason": "Reverting to rel-1.9.8 by draining canary traffic over 2 minutes",
             "drain_seconds": 120
           },
-          "rawText": "",
-          "latencyMs": 2965,
-          "inputTokens": 920,
-          "outputTokens": 89
+          "latencyMs": 6407,
+          "inputTokens": 1198,
+          "outputTokens": 323
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"drain\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"drain\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"canary_drain\" but received \"drain\".",
+            "expected": "\"canary_drain\"",
+            "received": "\"drain\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "drain",
+            "drain_seconds": 120,
+            "reason": "Drain canary traffic over 2 minutes"
+          },
+          "latencyMs": 2577,
+          "inputTokens": 1202,
+          "outputTokens": 277
         },
         "passed": false,
         "issues": [
@@ -801,7 +1274,7 @@
       {
         "taskId": "ops-07",
         "taskTitle": "Blue-green swap rollback",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -809,12 +1282,12 @@
             "service": "web-frontend",
             "environment": "production",
             "target_release": "rel-4.2.0",
-            "rollback_mode": "blue-green"
+            "rollback_mode": "blue_green",
+            "reason": "Rollback to rel-4.2.0 via blue/green traffic swap"
           },
-          "rawText": "",
-          "latencyMs": 2318,
-          "inputTokens": 917,
-          "outputTokens": 72
+          "latencyMs": 3022,
+          "inputTokens": 1199,
+          "outputTokens": 226
         },
         "passed": false,
         "issues": [
@@ -828,9 +1301,9 @@
           {
             "mode": "enum_hallucination",
             "parameter": "rollback_mode",
-            "message": "Value \"blue-green\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "message": "Value \"blue_green\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
             "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
-            "received": "\"blue-green\""
+            "received": "\"blue_green\""
           },
           {
             "mode": "unit_or_value_error",
@@ -842,16 +1315,181 @@
           {
             "mode": "unit_or_value_error",
             "parameter": "rollback_mode",
-            "message": "Parameter 'rollback_mode' expected \"blue_green_swap\" but received \"blue-green\".",
+            "message": "Parameter 'rollback_mode' expected \"blue_green_swap\" but received \"blue_green\".",
             "expected": "\"blue_green_swap\"",
-            "received": "\"blue-green\""
+            "received": "\"blue_green\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "production",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue/green traffic swap"
+          },
+          "latencyMs": 6552,
+          "inputTokens": 1195,
+          "outputTokens": 394
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"blue/green traffic swap\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"blue/green traffic swap\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"blue_green_swap\" but received \"blue/green traffic swap\".",
+            "expected": "\"blue_green_swap\"",
+            "received": "\"blue/green traffic swap\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "production",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue_green",
+            "reason": "Switch production web-frontend back to rel-4.2.0 using blue/green traffic swap"
+          },
+          "latencyMs": 2945,
+          "inputTokens": 1199,
+          "outputTokens": 235
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "rollback_mode",
+            "message": "Value \"blue_green\" for 'rollback_mode' is not in backend enum [\"immediate\", \"canary_drain\", \"blue_green_swap\"].",
+            "expected": "\"immediate\", \"canary_drain\", \"blue_green_swap\"",
+            "received": "\"blue_green\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "rollback_mode",
+            "message": "Parameter 'rollback_mode' expected \"blue_green_swap\" but received \"blue_green\".",
+            "expected": "\"blue_green_swap\"",
+            "received": "\"blue_green\""
           }
         ]
       },
       {
         "taskId": "ops-08",
         "taskTitle": "Create P1 incident with canonical severity and #channel format",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "critical",
+            "notify_channel": "incidents-prod",
+            "environment": "production",
+            "page_oncall": true,
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "latencyMs": 2762,
+          "inputTokens": 1231,
+          "outputTokens": 325
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"critical\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"critical\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "incidents-prod"
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev1\" but received \"critical\".",
+            "expected": "\"sev1\"",
+            "received": "\"critical\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#incidents-prod\" but received \"incidents-prod\".",
+            "expected": "\"#incidents-prod\"",
+            "received": "\"incidents-prod\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -861,12 +1499,12 @@
             "severity": "P1",
             "notify_channel": "incidents-prod",
             "page_oncall": true,
+            "environment": "production",
             "started_at": "2026-12-21T06:00:00Z"
           },
-          "rawText": "",
-          "latencyMs": 3675,
-          "inputTokens": 944,
-          "outputTokens": 115
+          "latencyMs": 5227,
+          "inputTokens": 1227,
+          "outputTokens": 304
         },
         "passed": false,
         "issues": [
@@ -885,6 +1523,13 @@
             "received": "incidents-prod"
           },
           {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
             "mode": "unit_or_value_error",
             "parameter": "severity",
             "message": "Parameter 'severity' expected \"sev1\" but received \"P1\".",
@@ -897,13 +1542,86 @@
             "message": "Parameter 'notify_channel' expected \"#incidents-prod\" but received \"incidents-prod\".",
             "expected": "\"#incidents-prod\"",
             "received": "\"incidents-prod\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "P1",
+            "notify_channel": "incidents-prod",
+            "environment": "production",
+            "page_oncall": true,
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "latencyMs": 3101,
+          "inputTokens": 1231,
+          "outputTokens": 278
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P1\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P1\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "incidents-prod"
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"production\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"production\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev1\" but received \"P1\".",
+            "expected": "\"sev1\"",
+            "received": "\"P1\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#incidents-prod\" but received \"incidents-prod\".",
+            "expected": "\"#incidents-prod\"",
+            "received": "\"incidents-prod\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"prod\" but received \"production\".",
+            "expected": "\"prod\"",
+            "received": "\"production\""
           }
         ]
       },
       {
         "taskId": "ops-09",
         "taskTitle": "Create P2 incident without paging on-call",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -912,12 +1630,114 @@
             "service": "search-index",
             "severity": "P2",
             "notify_channel": "Ops-Staging",
+            "environment": "staging",
             "page_oncall": false
           },
-          "rawText": "",
-          "latencyMs": 2988,
-          "inputTokens": 933,
-          "outputTokens": 88
+          "latencyMs": 4206,
+          "inputTokens": 1217,
+          "outputTokens": 257
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P2\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#'.).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "Ops-Staging"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev2\" but received \"P2\".",
+            "expected": "\"sev2\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#ops-staging\" but received \"Ops-Staging\".",
+            "expected": "\"#ops-staging\"",
+            "received": "\"Ops-Staging\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "P2",
+            "notify_channel": "Ops-Staging",
+            "environment": "staging",
+            "page_oncall": false
+          },
+          "latencyMs": 4555,
+          "inputTokens": 1213,
+          "outputTokens": 269
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P2\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' must match pattern /^#[a-z0-9-]+$/ (Lowercase Slack channel name prefixed with '#'.).",
+            "expected": "^#[a-z0-9-]+$",
+            "received": "Ops-Staging"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev2\" but received \"P2\".",
+            "expected": "\"sev2\"",
+            "received": "\"P2\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#ops-staging\" but received \"Ops-Staging\".",
+            "expected": "\"#ops-staging\"",
+            "received": "\"Ops-Staging\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "P2",
+            "notify_channel": "Ops-Staging",
+            "environment": "staging",
+            "page_oncall": false
+          },
+          "latencyMs": 2063,
+          "inputTokens": 1217,
+          "outputTokens": 213
         },
         "passed": false,
         "issues": [
@@ -954,7 +1774,7 @@
       {
         "taskId": "ops-10",
         "taskTitle": "Create low-severity dev incident",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -962,12 +1782,13 @@
             "title": "Broken sidebar link",
             "service": "docs-site",
             "severity": "P4",
-            "notify_channel": "#dev-alerts"
+            "notify_channel": "#dev-alerts",
+            "environment": "development",
+            "page_oncall": false
           },
-          "rawText": "",
-          "latencyMs": 2634,
-          "inputTokens": 920,
-          "outputTokens": 69
+          "latencyMs": 3967,
+          "inputTokens": 1202,
+          "outputTokens": 260
         },
         "passed": false,
         "issues": [
@@ -979,18 +1800,146 @@
             "received": "\"P4\""
           },
           {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
             "mode": "unit_or_value_error",
             "parameter": "severity",
             "message": "Parameter 'severity' expected \"sev4\" but received \"P4\".",
             "expected": "\"sev4\"",
             "received": "\"P4\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "P4",
+            "notify_channel": "#dev-alerts",
+            "environment": "development",
+            "page_oncall": false
+          },
+          "latencyMs": 2933,
+          "inputTokens": 1198,
+          "outputTokens": 218
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P4\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P4\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev4\" but received \"P4\".",
+            "expected": "\"sev4\"",
+            "received": "\"P4\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "P4",
+            "notify_channel": "#dev-alerts",
+            "environment": "development",
+            "page_oncall": false
+          },
+          "latencyMs": 2328,
+          "inputTokens": 1202,
+          "outputTokens": 171
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "enum_hallucination",
+            "parameter": "severity",
+            "message": "Value \"P4\" for 'severity' is not in backend enum [\"sev1\", \"sev2\", \"sev3\", \"sev4\"].",
+            "expected": "\"sev1\", \"sev2\", \"sev3\", \"sev4\"",
+            "received": "\"P4\""
+          },
+          {
+            "mode": "enum_hallucination",
+            "parameter": "environment",
+            "message": "Value \"development\" for 'environment' is not in backend enum [\"dev\", \"staging\", \"prod\"].",
+            "expected": "\"dev\", \"staging\", \"prod\"",
+            "received": "\"development\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "severity",
+            "message": "Parameter 'severity' expected \"sev4\" but received \"P4\".",
+            "expected": "\"sev4\"",
+            "received": "\"P4\""
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "environment",
+            "message": "Parameter 'environment' expected \"dev\" but received \"development\".",
+            "expected": "\"dev\"",
+            "received": "\"development\""
           }
         ]
       }
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "passed": 1,
+        "total": 10,
+        "rate": 0.1
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "passed": 1,
+        "total": 10,
+        "rate": 0.1
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "passed": 1,
         "total": 10,
         "rate": 0.1
@@ -999,10 +1948,11 @@
     "overallPassRate": 0.1,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3-ultra-550b-a55b",
+        "nemotron-3.5-super-vl-120b-a12b",
+        "nemotron-3.5-lightning-30b-a3b"
       ],
       "modes": [
-        "missing_required",
         "enum_hallucination",
         "bad_format",
         "unit_or_value_error"
@@ -1016,16 +1966,7 @@
       ],
       "byMode": [
         {
-          "modelId": "qwen3.5:9b",
-          "column": "missing_required",
-          "count": 1,
-          "totalTasks": 10,
-          "traceIds": [
-            "ops-05"
-          ]
-        },
-        {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "enum_hallucination",
           "count": 9,
           "totalTasks": 10,
@@ -1042,7 +1983,7 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "bad_format",
           "count": 2,
           "totalTasks": 10,
@@ -1052,7 +1993,95 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "unit_or_value_error",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "enum_hallucination",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "bad_format",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "unit_or_value_error",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "enum_hallucination",
+          "count": 9,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-06",
+            "ops-07",
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "bad_format",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
           "column": "unit_or_value_error",
           "count": 9,
           "totalTasks": 10,
@@ -1071,20 +2100,22 @@
       ],
       "byParameter": [
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "environment",
-          "count": 5,
+          "count": 7,
           "totalTasks": 10,
           "traceIds": [
             "ops-01",
             "ops-03",
             "ops-04",
             "ops-05",
-            "ops-07"
+            "ops-07",
+            "ops-08",
+            "ops-10"
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "notify_channel",
           "count": 2,
           "totalTasks": 10,
@@ -1094,18 +2125,17 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "rollback_mode",
-          "count": 3,
+          "count": 2,
           "totalTasks": 10,
           "traceIds": [
-            "ops-05",
             "ops-06",
             "ops-07"
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
           "column": "severity",
           "count": 3,
           "totalTasks": 10,
@@ -1116,7 +2146,118 @@
           ]
         },
         {
-          "modelId": "qwen3.5:9b",
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "strategy",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-03"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "environment",
+          "count": 7,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-07",
+            "ops-08",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "notify_channel",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "rollback_mode",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-06",
+            "ops-07"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "severity",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "strategy",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-03"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "environment",
+          "count": 7,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-01",
+            "ops-03",
+            "ops-04",
+            "ops-05",
+            "ops-07",
+            "ops-08",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "notify_channel",
+          "count": 2,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "rollback_mode",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-05",
+            "ops-06",
+            "ops-07"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "severity",
+          "count": 3,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-08",
+            "ops-09",
+            "ops-10"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
           "column": "strategy",
           "count": 1,
           "totalTasks": 10,
@@ -1132,13 +2273,25 @@
     "specTitle": "Cloud Deploy & Incident Ops API",
     "phase": "after",
     "mode": "live",
-    "recordedAt": "2026-12-21T06:27:28.006Z",
+    "recordedAt": "2026-12-22T14:30:48.105Z",
     "models": [
       {
-        "id": "qwen3.5:9b",
-        "label": "Ollama · qwen3.5:9b",
-        "provider": "ollama",
-        "model": "qwen3.5:9b"
+        "id": "nemotron-3-ultra-550b-a55b",
+        "label": "nemotron-3-ultra-550b-a55b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b"
+      },
+      {
+        "id": "nemotron-3.5-super-vl-120b-a12b",
+        "label": "nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "id": "nemotron-3.5-lightning-30b-a3b",
+        "label": "nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
       }
     ],
     "tasks": [
@@ -1682,7 +2835,53 @@
       {
         "taskId": "ops-01",
         "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "prod",
+            "image_tag": "v2.4.1",
+            "strategy": "canary",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "latencyMs": 4417,
+          "inputTokens": 1585,
+          "outputTokens": 368
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "payments-api",
+            "environment": "prod",
+            "image_tag": "v2.4.1",
+            "strategy": "canary",
+            "replicas": 4,
+            "memory_limit_mb": 2048,
+            "timeout_seconds": 300
+          },
+          "latencyMs": 4011,
+          "inputTokens": 1581,
+          "outputTokens": 233
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-01",
+        "taskTitle": "Deploy API to production with canary strategy and GB→MB conversion",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -1695,10 +2894,9 @@
             "memory_limit_mb": 2048,
             "timeout_seconds": 300
           },
-          "rawText": "",
-          "latencyMs": 10312,
-          "inputTokens": 1145,
-          "outputTokens": 115
+          "latencyMs": 3257,
+          "inputTokens": 1585,
+          "outputTokens": 309
         },
         "passed": true,
         "issues": []
@@ -1706,7 +2904,57 @@
       {
         "taskId": "ops-02",
         "taskTitle": "Deploy with nested health_check probe object",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "strategy": "rolling",
+            "health_check": {
+              "path": "/healthz",
+              "interval_seconds": 15,
+              "expected_status": 200
+            }
+          },
+          "latencyMs": 8894,
+          "inputTokens": 1617,
+          "outputTokens": 316
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "auth-worker",
+            "environment": "staging",
+            "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "strategy": "rolling",
+            "health_check": {
+              "path": "/healthz",
+              "interval_seconds": 15,
+              "expected_status": 200
+            }
+          },
+          "latencyMs": 4893,
+          "inputTokens": 1613,
+          "outputTokens": 367
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-02",
+        "taskTitle": "Deploy with nested health_check probe object",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -1716,15 +2964,14 @@
             "strategy": "rolling",
             "commit_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
             "health_check": {
-              "expected_status": 200,
+              "path": "/healthz",
               "interval_seconds": 15,
-              "path": "/healthz"
+              "expected_status": 200
             }
           },
-          "rawText": "",
-          "latencyMs": 10448,
-          "inputTokens": 1178,
-          "outputTokens": 141
+          "latencyMs": 3669,
+          "inputTokens": 1617,
+          "outputTokens": 332
         },
         "passed": true,
         "issues": []
@@ -1732,7 +2979,53 @@
       {
         "taskId": "ops-03",
         "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "prod",
+            "image_tag": "v3.0.0",
+            "strategy": "blue_green",
+            "replicas": 6,
+            "memory_limit_mb": 512,
+            "scheduled_at": "2027-01-26T02:30:00Z"
+          },
+          "latencyMs": 5649,
+          "inputTokens": 1594,
+          "outputTokens": 420
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "search-index",
+            "environment": "prod",
+            "image_tag": "v3.0.0",
+            "strategy": "blue_green",
+            "replicas": 6,
+            "memory_limit_mb": 512,
+            "scheduled_at": "2027-01-26T02:30:00Z"
+          },
+          "latencyMs": 26617,
+          "inputTokens": 1590,
+          "outputTokens": 326
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-03",
+        "taskTitle": "Scheduled blue-green production deploy with RFC-3339 timestamp",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
@@ -1742,13 +3035,12 @@
             "strategy": "blue_green",
             "image_tag": "v3.0.0",
             "scheduled_at": "2027-01-26T02:30:00Z",
-            "memory_limit_mb": 512,
-            "replicas": 6
+            "replicas": 6,
+            "memory_limit_mb": 512
           },
-          "rawText": "",
-          "latencyMs": 4796,
-          "inputTokens": 1156,
-          "outputTokens": 131
+          "latencyMs": 4844,
+          "inputTokens": 1594,
+          "outputTokens": 339
         },
         "passed": true,
         "issues": []
@@ -1756,20 +3048,59 @@
       {
         "taskId": "ops-04",
         "taskTitle": "Deploy to development environment (enum shorthand)",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "trigger_deployment",
         "call": {
           "toolName": "trigger_deployment",
           "arguments": {
             "service": "billing-cron",
             "environment": "dev",
-            "strategy": "rolling",
-            "image_tag": "dev-latest"
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
           },
-          "rawText": "",
-          "latencyMs": 2467,
-          "inputTokens": 1125,
-          "outputTokens": 67
+          "latencyMs": 3733,
+          "inputTokens": 1563,
+          "outputTokens": 187
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "dev",
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
+          },
+          "latencyMs": 3271,
+          "inputTokens": 1559,
+          "outputTokens": 167
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-04",
+        "taskTitle": "Deploy to development environment (enum shorthand)",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "trigger_deployment",
+        "call": {
+          "toolName": "trigger_deployment",
+          "arguments": {
+            "service": "billing-cron",
+            "environment": "dev",
+            "image_tag": "dev-latest",
+            "strategy": "rolling"
+          },
+          "latencyMs": 1998,
+          "inputTokens": 1563,
+          "outputTokens": 168
         },
         "passed": true,
         "issues": []
@@ -1777,7 +3108,7 @@
       {
         "taskId": "ops-05",
         "taskTitle": "Immediate production rollback with enum mode",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -1788,10 +3119,51 @@
             "rollback_mode": "immediate",
             "reason": "error rates spiked above 5%"
           },
-          "rawText": "",
-          "latencyMs": 3036,
-          "inputTokens": 1134,
-          "outputTokens": 94
+          "latencyMs": 2982,
+          "inputTokens": 1574,
+          "outputTokens": 226
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "prod",
+            "target_release": "rel-2026-12-19",
+            "rollback_mode": "immediate",
+            "reason": "error rates spiked above 5%"
+          },
+          "latencyMs": 7512,
+          "inputTokens": 1570,
+          "outputTokens": 235
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-05",
+        "taskTitle": "Immediate production rollback with enum mode",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "checkout-api",
+            "environment": "prod",
+            "target_release": "rel-2026-12-19",
+            "rollback_mode": "immediate",
+            "reason": "error rates spiked above 5%"
+          },
+          "latencyMs": 1547,
+          "inputTokens": 1574,
+          "outputTokens": 168
         },
         "passed": true,
         "issues": []
@@ -1799,7 +3171,29 @@
       {
         "taskId": "ops-06",
         "taskTitle": "Gradual canary drain rollback with drain seconds",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "canary_drain",
+            "reason": "Revert to rel-1.9.8 via canary drain",
+            "drain_seconds": 120
+          },
+          "latencyMs": 5418,
+          "inputTokens": 1568,
+          "outputTokens": 267
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -1810,10 +3204,30 @@
             "rollback_mode": "canary_drain",
             "drain_seconds": 120
           },
-          "rawText": "",
-          "latencyMs": 3087,
-          "inputTokens": 1130,
-          "outputTokens": 91
+          "latencyMs": 12374,
+          "inputTokens": 1564,
+          "outputTokens": 263
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-06",
+        "taskTitle": "Gradual canary drain rollback with drain seconds",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "api-gateway",
+            "environment": "staging",
+            "target_release": "rel-1.9.8",
+            "rollback_mode": "canary_drain",
+            "drain_seconds": 120
+          },
+          "latencyMs": 2787,
+          "inputTokens": 1568,
+          "outputTokens": 254
         },
         "passed": true,
         "issues": []
@@ -1821,7 +3235,7 @@
       {
         "taskId": "ops-07",
         "taskTitle": "Blue-green swap rollback",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "rollback_release",
         "call": {
           "toolName": "rollback_release",
@@ -1831,10 +3245,51 @@
             "target_release": "rel-4.2.0",
             "rollback_mode": "blue_green_swap"
           },
-          "rawText": "",
-          "latencyMs": 2442,
-          "inputTokens": 1127,
-          "outputTokens": 73
+          "latencyMs": 10549,
+          "inputTokens": 1565,
+          "outputTokens": 185
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "prod",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue_green_swap",
+            "reason": "Rollback to rel-4.2.0 via blue/green traffic swap as requested."
+          },
+          "latencyMs": 6180,
+          "inputTokens": 1561,
+          "outputTokens": 292
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-07",
+        "taskTitle": "Blue-green swap rollback",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "rollback_release",
+        "call": {
+          "toolName": "rollback_release",
+          "arguments": {
+            "service": "web-frontend",
+            "environment": "prod",
+            "target_release": "rel-4.2.0",
+            "rollback_mode": "blue_green_swap",
+            "reason": "Switching production web-frontend back to stable release rel-4.2.0"
+          },
+          "latencyMs": 2406,
+          "inputTokens": 1565,
+          "outputTokens": 246
         },
         "passed": true,
         "issues": []
@@ -1842,7 +3297,53 @@
       {
         "taskId": "ops-08",
         "taskTitle": "Create P1 incident with canonical severity and #channel format",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "sev1",
+            "notify_channel": "#incidents-prod",
+            "environment": "prod",
+            "page_oncall": true,
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "latencyMs": 2909,
+          "inputTokens": 1597,
+          "outputTokens": 275
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Stripe webhook timeouts",
+            "service": "payments-api",
+            "severity": "sev1",
+            "notify_channel": "#incidents-prod",
+            "environment": "prod",
+            "page_oncall": true,
+            "started_at": "2026-12-21T06:00:00Z"
+          },
+          "latencyMs": 21443,
+          "inputTokens": 1593,
+          "outputTokens": 284
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-08",
+        "taskTitle": "Create P1 incident with canonical severity and #channel format",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -1855,10 +3356,9 @@
             "environment": "prod",
             "started_at": "2026-12-21T06:00:00Z"
           },
-          "rawText": "",
-          "latencyMs": 4084,
-          "inputTokens": 1154,
-          "outputTokens": 128
+          "latencyMs": 3617,
+          "inputTokens": 1597,
+          "outputTokens": 230
         },
         "passed": true,
         "issues": []
@@ -1866,7 +3366,7 @@
       {
         "taskId": "ops-09",
         "taskTitle": "Create P2 incident without paging on-call",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -1878,10 +3378,89 @@
             "environment": "staging",
             "page_oncall": false
           },
-          "rawText": "",
-          "latencyMs": 3132,
-          "inputTokens": 1143,
-          "outputTokens": 102
+          "latencyMs": 5242,
+          "inputTokens": 1583,
+          "outputTokens": 273
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "sev2",
+            "notify_channel": "#ops-staging",
+            "environment": "staging",
+            "page_oncall": false
+          },
+          "latencyMs": 21418,
+          "inputTokens": 1579,
+          "outputTokens": 295
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-09",
+        "taskTitle": "Create P2 incident without paging on-call",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Elevated p99 latency on search",
+            "service": "search-index",
+            "severity": "sev2",
+            "notify_channel": "#Ops-Staging",
+            "environment": "staging",
+            "page_oncall": false
+          },
+          "latencyMs": 2225,
+          "inputTokens": 1583,
+          "outputTokens": 182
+        },
+        "passed": false,
+        "issues": [
+          {
+            "mode": "bad_format",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' failed pattern check (must match pattern \"^#[a-z0-9-]+$\").",
+            "expected": "^#[a-z0-9-]+$"
+          },
+          {
+            "mode": "unit_or_value_error",
+            "parameter": "notify_channel",
+            "message": "Parameter 'notify_channel' expected \"#ops-staging\" but received \"#Ops-Staging\".",
+            "expected": "\"#ops-staging\"",
+            "received": "\"#Ops-Staging\""
+          }
+        ]
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "nemotron-3-ultra-550b-a55b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "sev4",
+            "notify_channel": "#dev-alerts",
+            "environment": "dev",
+            "page_oncall": false
+          },
+          "latencyMs": 3397,
+          "inputTokens": 1568,
+          "outputTokens": 249
         },
         "passed": true,
         "issues": []
@@ -1889,7 +3468,7 @@
       {
         "taskId": "ops-10",
         "taskTitle": "Create low-severity dev incident",
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
         "expectedTool": "create_incident",
         "call": {
           "toolName": "create_incident",
@@ -1900,10 +3479,30 @@
             "notify_channel": "#dev-alerts",
             "environment": "dev"
           },
-          "rawText": "",
-          "latencyMs": 2704,
-          "inputTokens": 1130,
-          "outputTokens": 81
+          "latencyMs": 3704,
+          "inputTokens": 1564,
+          "outputTokens": 217
+        },
+        "passed": true,
+        "issues": []
+      },
+      {
+        "taskId": "ops-10",
+        "taskTitle": "Create low-severity dev incident",
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "expectedTool": "create_incident",
+        "call": {
+          "toolName": "create_incident",
+          "arguments": {
+            "title": "Broken sidebar link",
+            "service": "docs-site",
+            "severity": "sev4",
+            "notify_channel": "#dev-alerts",
+            "environment": "dev"
+          },
+          "latencyMs": 5138,
+          "inputTokens": 1568,
+          "outputTokens": 155
         },
         "passed": true,
         "issues": []
@@ -1911,21 +3510,111 @@
     ],
     "passRates": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "passed": 10,
         "total": 10,
         "rate": 1
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "passed": 10,
+        "total": 10,
+        "rate": 1
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "passed": 9,
+        "total": 10,
+        "rate": 0.9
       }
     ],
-    "overallPassRate": 1,
+    "overallPassRate": 0.9666666666666667,
     "heatmap": {
       "models": [
-        "qwen3.5:9b"
+        "nemotron-3-ultra-550b-a55b",
+        "nemotron-3.5-super-vl-120b-a12b",
+        "nemotron-3.5-lightning-30b-a3b"
       ],
-      "modes": [],
-      "parameters": [],
-      "byMode": [],
-      "byParameter": []
+      "modes": [
+        "bad_format",
+        "unit_or_value_error"
+      ],
+      "parameters": [
+        "notify_channel"
+      ],
+      "byMode": [
+        {
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "bad_format",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "unit_or_value_error",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "bad_format",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "unit_or_value_error",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "bad_format",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-09"
+          ]
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "unit_or_value_error",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-09"
+          ]
+        }
+      ],
+      "byParameter": [
+        {
+          "modelId": "nemotron-3-ultra-550b-a55b",
+          "column": "notify_channel",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3.5-super-vl-120b-a12b",
+          "column": "notify_channel",
+          "count": 0,
+          "totalTasks": 10,
+          "traceIds": []
+        },
+        {
+          "modelId": "nemotron-3.5-lightning-30b-a3b",
+          "column": "notify_channel",
+          "count": 1,
+          "totalTasks": 10,
+          "traceIds": [
+            "ops-09"
+          ]
+        }
+      ]
     }
   },
   "patch": {
@@ -2310,7 +3999,15 @@
               },
               "environment": {
                 "type": "string",
-                "description": "Where the incident occurred."
+                "description": "Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "examples": [
+                  "prod"
+                ]
               },
               "page_oncall": {
                 "type": "boolean",
@@ -2341,7 +4038,7 @@
           "prod"
         ],
         "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "trigger_deployment",
@@ -2351,7 +4048,7 @@
           "prod"
         ],
         "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "trigger_deployment",
@@ -2360,7 +4057,7 @@
         "before": "Target environment.",
         "after": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
         "rationale": "Clarifies 'environment': Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "create_incident",
@@ -2373,7 +4070,7 @@
           "sev4"
         ],
         "rationale": "Constrains 'severity' to exact backend enum values [sev1, sev2, sev3, sev4].",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "create_incident",
@@ -2383,7 +4080,7 @@
           "sev1"
         ],
         "rationale": "Adds concrete example \"sev1\" to disambiguate input format.",
-        "triggeredByFailureCount": 3
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "create_incident",
@@ -2392,38 +4089,7 @@
         "before": "Impact level.",
         "after": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
         "rationale": "Clarifies 'severity': Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
-        "triggeredByFailureCount": 3
-      },
-      {
-        "toolName": "rollback_release",
-        "parameter": "environment",
-        "kind": "add_enum",
-        "after": [
-          "dev",
-          "staging",
-          "prod"
-        ],
-        "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
-        "triggeredByFailureCount": 2
-      },
-      {
-        "toolName": "rollback_release",
-        "parameter": "environment",
-        "kind": "add_example",
-        "after": [
-          "prod"
-        ],
-        "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
-        "triggeredByFailureCount": 2
-      },
-      {
-        "toolName": "rollback_release",
-        "parameter": "environment",
-        "kind": "clarify_description",
-        "before": "Environment to revert.",
-        "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
-        "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 9
       },
       {
         "toolName": "rollback_release",
@@ -2435,7 +4101,7 @@
           "blue_green_swap"
         ],
         "rationale": "Constrains 'rollback_mode' to exact backend enum values [immediate, canary_drain, blue_green_swap].",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 7
       },
       {
         "toolName": "rollback_release",
@@ -2445,7 +4111,7 @@
           "immediate"
         ],
         "rationale": "Adds concrete example \"immediate\" to disambiguate input format.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 7
       },
       {
         "toolName": "rollback_release",
@@ -2454,7 +4120,38 @@
         "before": "How to revert traffic.",
         "after": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
         "rationale": "Clarifies 'rollback_mode': Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 7
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "add_enum",
+        "after": [
+          "dev",
+          "staging",
+          "prod"
+        ],
+        "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+        "triggeredByFailureCount": 6
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "add_example",
+        "after": [
+          "prod"
+        ],
+        "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+        "triggeredByFailureCount": 6
+      },
+      {
+        "toolName": "rollback_release",
+        "parameter": "environment",
+        "kind": "clarify_description",
+        "before": "Environment to revert.",
+        "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "create_incident",
@@ -2462,7 +4159,7 @@
         "kind": "add_pattern",
         "after": "^#[a-z0-9-]+$",
         "rationale": "Adds regex pattern /^#[a-z0-9-]+$/ for strict backend validation.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "create_incident",
@@ -2472,7 +4169,7 @@
           "#incidents-prod"
         ],
         "rationale": "Adds concrete example \"#incidents-prod\" to disambiguate input format.",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "create_incident",
@@ -2481,7 +4178,38 @@
         "before": "Alert destination.",
         "after": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
         "rationale": "Clarifies 'notify_channel': Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
-        "triggeredByFailureCount": 2
+        "triggeredByFailureCount": 6
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "environment",
+        "kind": "add_enum",
+        "after": [
+          "dev",
+          "staging",
+          "prod"
+        ],
+        "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+        "triggeredByFailureCount": 6
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "environment",
+        "kind": "add_example",
+        "after": [
+          "prod"
+        ],
+        "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+        "triggeredByFailureCount": 6
+      },
+      {
+        "toolName": "create_incident",
+        "parameter": "environment",
+        "kind": "clarify_description",
+        "before": "Where the incident occurred.",
+        "after": "Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+        "triggeredByFailureCount": 6
       },
       {
         "toolName": "trigger_deployment",
@@ -2493,7 +4221,7 @@
           "blue_green"
         ],
         "rationale": "Constrains 'strategy' to exact backend enum values [rolling, canary, blue_green].",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 3
       },
       {
         "toolName": "trigger_deployment",
@@ -2503,7 +4231,7 @@
           "canary"
         ],
         "rationale": "Adds concrete example \"canary\" to disambiguate input format.",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 3
       },
       {
         "toolName": "trigger_deployment",
@@ -2512,10 +4240,10 @@
         "before": "Rollout strategy.",
         "after": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
         "rationale": "Clarifies 'strategy': Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
-        "triggeredByFailureCount": 1
+        "triggeredByFailureCount": 3
       }
     ],
-    "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,11 +182,24 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n",
+    "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,15 +182,36 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Where the incident occurred.\"\n+            \"description\": \"Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"page_oncall\": {\n             \"type\": \"boolean\",\n",
     "safetyCheck": {
       "validJsonSchema": true,
       "requiredFieldsPreserved": true,
@@ -2527,15 +4255,15 @@
     "specId": "deploy-ops-openapi",
     "specTitle": "Cloud Deploy & Incident Ops API",
     "mode": "live",
-    "recordedAt": "2026-12-21T06:27:28.006Z",
+    "recordedAt": "2026-12-22T14:30:48.105Z",
     "beforeOverallRate": 0.1,
-    "afterOverallRate": 1,
-    "overallDeltaPoints": 90,
+    "afterOverallRate": 0.9666666666666667,
+    "overallDeltaPoints": 86.7,
     "totalRegressions": 0,
-    "totalFixes": 9,
+    "totalFixes": 26,
     "perModel": [
       {
-        "modelId": "qwen3.5:9b",
+        "modelId": "nemotron-3-ultra-550b-a55b",
         "beforeRate": 0.1,
         "afterRate": 1,
         "beforePassed": 1,
@@ -2552,6 +4280,47 @@
           "ops-07",
           "ops-08",
           "ops-09",
+          "ops-10"
+        ]
+      },
+      {
+        "modelId": "nemotron-3.5-super-vl-120b-a12b",
+        "beforeRate": 0.1,
+        "afterRate": 1,
+        "beforePassed": 1,
+        "afterPassed": 10,
+        "total": 10,
+        "deltaPoints": 90,
+        "regressions": [],
+        "fixes": [
+          "ops-01",
+          "ops-03",
+          "ops-04",
+          "ops-05",
+          "ops-06",
+          "ops-07",
+          "ops-08",
+          "ops-09",
+          "ops-10"
+        ]
+      },
+      {
+        "modelId": "nemotron-3.5-lightning-30b-a3b",
+        "beforeRate": 0.1,
+        "afterRate": 0.9,
+        "beforePassed": 1,
+        "afterPassed": 9,
+        "total": 10,
+        "deltaPoints": 80,
+        "regressions": [],
+        "fixes": [
+          "ops-01",
+          "ops-03",
+          "ops-04",
+          "ops-05",
+          "ops-06",
+          "ops-07",
+          "ops-08",
           "ops-10"
         ]
       }
@@ -2938,7 +4707,15 @@
                 },
                 "environment": {
                   "type": "string",
-                  "description": "Where the incident occurred."
+                  "description": "Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.",
+                  "enum": [
+                    "dev",
+                    "staging",
+                    "prod"
+                  ],
+                  "examples": [
+                    "prod"
+                  ]
                 },
                 "page_oncall": {
                   "type": "boolean",
@@ -2969,7 +4746,7 @@
             "prod"
           ],
           "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "trigger_deployment",
@@ -2979,7 +4756,7 @@
             "prod"
           ],
           "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "trigger_deployment",
@@ -2988,7 +4765,7 @@
           "before": "Target environment.",
           "after": "Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
           "rationale": "Clarifies 'environment': Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "create_incident",
@@ -3001,7 +4778,7 @@
             "sev4"
           ],
           "rationale": "Constrains 'severity' to exact backend enum values [sev1, sev2, sev3, sev4].",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "create_incident",
@@ -3011,7 +4788,7 @@
             "sev1"
           ],
           "rationale": "Adds concrete example \"sev1\" to disambiguate input format.",
-          "triggeredByFailureCount": 3
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "create_incident",
@@ -3020,38 +4797,7 @@
           "before": "Impact level.",
           "after": "Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
           "rationale": "Clarifies 'severity': Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).",
-          "triggeredByFailureCount": 3
-        },
-        {
-          "toolName": "rollback_release",
-          "parameter": "environment",
-          "kind": "add_enum",
-          "after": [
-            "dev",
-            "staging",
-            "prod"
-          ],
-          "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
-          "triggeredByFailureCount": 2
-        },
-        {
-          "toolName": "rollback_release",
-          "parameter": "environment",
-          "kind": "add_example",
-          "after": [
-            "prod"
-          ],
-          "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
-          "triggeredByFailureCount": 2
-        },
-        {
-          "toolName": "rollback_release",
-          "parameter": "environment",
-          "kind": "clarify_description",
-          "before": "Environment to revert.",
-          "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
-          "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 9
         },
         {
           "toolName": "rollback_release",
@@ -3063,7 +4809,7 @@
             "blue_green_swap"
           ],
           "rationale": "Constrains 'rollback_mode' to exact backend enum values [immediate, canary_drain, blue_green_swap].",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 7
         },
         {
           "toolName": "rollback_release",
@@ -3073,7 +4819,7 @@
             "immediate"
           ],
           "rationale": "Adds concrete example \"immediate\" to disambiguate input format.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 7
         },
         {
           "toolName": "rollback_release",
@@ -3082,7 +4828,38 @@
           "before": "How to revert traffic.",
           "after": "How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
           "rationale": "Clarifies 'rollback_mode': Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 7
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "add_enum",
+          "after": [
+            "dev",
+            "staging",
+            "prod"
+          ],
+          "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+          "triggeredByFailureCount": 6
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "add_example",
+          "after": [
+            "prod"
+          ],
+          "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+          "triggeredByFailureCount": 6
+        },
+        {
+          "toolName": "rollback_release",
+          "parameter": "environment",
+          "kind": "clarify_description",
+          "before": "Environment to revert.",
+          "after": "Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "create_incident",
@@ -3090,7 +4867,7 @@
           "kind": "add_pattern",
           "after": "^#[a-z0-9-]+$",
           "rationale": "Adds regex pattern /^#[a-z0-9-]+$/ for strict backend validation.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "create_incident",
@@ -3100,7 +4877,7 @@
             "#incidents-prod"
           ],
           "rationale": "Adds concrete example \"#incidents-prod\" to disambiguate input format.",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "create_incident",
@@ -3109,7 +4886,38 @@
           "before": "Alert destination.",
           "after": "Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
           "rationale": "Clarifies 'notify_channel': Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').",
-          "triggeredByFailureCount": 2
+          "triggeredByFailureCount": 6
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "environment",
+          "kind": "add_enum",
+          "after": [
+            "dev",
+            "staging",
+            "prod"
+          ],
+          "rationale": "Constrains 'environment' to exact backend enum values [dev, staging, prod].",
+          "triggeredByFailureCount": 6
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "environment",
+          "kind": "add_example",
+          "after": [
+            "prod"
+          ],
+          "rationale": "Adds concrete example \"prod\" to disambiguate input format.",
+          "triggeredByFailureCount": 6
+        },
+        {
+          "toolName": "create_incident",
+          "parameter": "environment",
+          "kind": "clarify_description",
+          "before": "Where the incident occurred.",
+          "after": "Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "rationale": "Clarifies 'environment': Short lowercase code: 'dev', 'staging', or 'prod'.",
+          "triggeredByFailureCount": 6
         },
         {
           "toolName": "trigger_deployment",
@@ -3121,7 +4929,7 @@
             "blue_green"
           ],
           "rationale": "Constrains 'strategy' to exact backend enum values [rolling, canary, blue_green].",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 3
         },
         {
           "toolName": "trigger_deployment",
@@ -3131,7 +4939,7 @@
             "canary"
           ],
           "rationale": "Adds concrete example \"canary\" to disambiguate input format.",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 3
         },
         {
           "toolName": "trigger_deployment",
@@ -3140,10 +4948,10 @@
           "before": "Rollout strategy.",
           "after": "Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
           "rationale": "Clarifies 'strategy': Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.",
-          "triggeredByFailureCount": 1
+          "triggeredByFailureCount": 3
         }
       ],
-      "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,11 +182,24 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n",
+      "unifiedDiff": "===================================================================\n--- deploy-ops-openapi.before.json\tOriginal messy schema\n+++ deploy-ops-openapi.patched.json\tAuto-patched schema\n@@ -25,7 +25,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Target environment.\"\n+            \"description\": \"Target environment. Short lowercase environment code: 'dev', 'staging', or 'prod' (never 'production').\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"image_tag\": {\n             \"type\": \"string\",\n@@ -37,7 +45,15 @@\n           },\n           \"strategy\": {\n             \"type\": \"string\",\n-            \"description\": \"Rollout strategy.\"\n+            \"description\": \"Rollout strategy. Allowed rollout strategies: 'rolling', 'canary', 'blue_green'.\",\n+            \"enum\": [\n+              \"rolling\",\n+              \"canary\",\n+              \"blue_green\"\n+            ],\n+            \"examples\": [\n+              \"canary\"\n+            ]\n           },\n           \"replicas\": {\n             \"type\": \"integer\",\n@@ -102,7 +118,15 @@\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Environment to revert.\"\n+            \"description\": \"Environment to revert. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"target_release\": {\n             \"type\": \"string\",\n@@ -110,7 +134,15 @@\n           },\n           \"rollback_mode\": {\n             \"type\": \"string\",\n-            \"description\": \"How to revert traffic.\"\n+            \"description\": \"How to revert traffic. Allowed values: 'immediate', 'canary_drain', 'blue_green_swap'.\",\n+            \"enum\": [\n+              \"immediate\",\n+              \"canary_drain\",\n+              \"blue_green_swap\"\n+            ],\n+            \"examples\": [\n+              \"immediate\"\n+            ]\n           },\n           \"reason\": {\n             \"type\": \"string\",\n@@ -150,15 +182,36 @@\n           },\n           \"severity\": {\n             \"type\": \"string\",\n-            \"description\": \"Impact level.\"\n+            \"description\": \"Impact level. Canonical lowercase severity code: 'sev1' (critical/P1), 'sev2' (high/P2), 'sev3' (medium/P3), 'sev4' (low/P4).\",\n+            \"enum\": [\n+              \"sev1\",\n+              \"sev2\",\n+              \"sev3\",\n+              \"sev4\"\n+            ],\n+            \"examples\": [\n+              \"sev1\"\n+            ]\n           },\n           \"notify_channel\": {\n             \"type\": \"string\",\n-            \"description\": \"Alert destination.\"\n+            \"description\": \"Alert destination. Lowercase Slack channel name prefixed with '#' (e.g., '#incidents-prod').\",\n+            \"pattern\": \"^#[a-z0-9-]+$\",\n+            \"examples\": [\n+              \"#incidents-prod\"\n+            ]\n           },\n           \"environment\": {\n             \"type\": \"string\",\n-            \"description\": \"Where the incident occurred.\"\n+            \"description\": \"Where the incident occurred. Short lowercase code: 'dev', 'staging', or 'prod'.\",\n+            \"enum\": [\n+              \"dev\",\n+              \"staging\",\n+              \"prod\"\n+            ],\n+            \"examples\": [\n+              \"prod\"\n+            ]\n           },\n           \"page_oncall\": {\n             \"type\": \"boolean\",\n",
       "safetyCheck": {
         "validJsonSchema": true,
         "requiredFieldsPreserved": true,

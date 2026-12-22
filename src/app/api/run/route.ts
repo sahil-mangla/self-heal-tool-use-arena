@@ -25,7 +25,7 @@ const RunRequestSchema = z.object({
       z.object({
         id: z.string().min(1),
         label: z.string().min(1),
-        provider: z.enum(["openrouter", "openai", "anthropic", "gemini", "ollama"]),
+        provider: z.enum(["openrouter", "openai", "anthropic", "gemini", "ollama", "nvidia"]),
         model: z.string().min(1),
       }),
     )

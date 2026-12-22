@@ -11,7 +11,7 @@ export type FailureMode =
   | "mutual_exclusion"
   | "unit_or_value_error";
 
-export type LLMProvider = "openrouter" | "openai" | "anthropic" | "gemini" | "ollama";
+export type LLMProvider = "openrouter" | "openai" | "anthropic" | "gemini" | "ollama" | "nvidia";
 
 export interface JSONSchema {
   type?: string | string[];

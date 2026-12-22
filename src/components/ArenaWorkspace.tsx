@@ -327,7 +327,7 @@ export function ArenaWorkspace({ specs, fixtures }: ArenaWorkspaceProps) {
               <p className="text-sm sm:text-base text-muted leading-relaxed">
                 Runs deterministic edge-case tasks through strict{" "}
                 <code className="measured text-cool">ajv</code> and contract validation.
-                Real recorded runs across 3 OpenRouter models and local Ollama with zero
+                Real recorded runs across 3-model races on OpenRouter and NVIDIA NIM with zero
                 regressions.
               </p>
             </div>
