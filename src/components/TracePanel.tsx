@@ -78,6 +78,15 @@ export function TracePanel({
                 const key = `${model.id}::${task.id}`;
                 const wasFixed = phase === "after" && fixedTaskKeys.has(key);
                 const regressed = phase === "after" && regressionTaskKeys.has(key);
+                const isFalseGreen =
+                  !trace.passed &&
+                  (trace.falseGreen ??
+                    (trace.issues.length > 0 &&
+                      trace.issues.every(
+                        (i) =>
+                          i.mode === "unit_or_value_error" ||
+                          i.mode === "mutual_exclusion",
+                      )));
 
                 return (
                   <div key={model.id} className="p-4 space-y-3">
@@ -98,6 +107,14 @@ export function TracePanel({
                         >
                           {trace.passed ? "Pass" : "Fail"}
                         </span>
+                        {isFalseGreen && (
+                          <span
+                            className="text-xs font-medium px-1.5 py-0.5 rounded-[4px] bg-accent-soft text-accent border border-accent"
+                            title="Passed raw JSON Schema validation, but failed backend contract check."
+                          >
+                            False green
+                          </span>
+                        )}
                         {wasFixed && (
                           <span className="text-xs font-medium px-1.5 py-0.5 rounded-[4px] bg-cool-soft text-cool border border-rule-2">
                             Fail → Pass

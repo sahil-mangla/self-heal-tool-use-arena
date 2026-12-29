@@ -3,7 +3,9 @@ import {
   buildHeatmap,
   clusterFailures,
   computePassRates,
+  computeSchemaHash,
   filterTracesByCell,
+  summarizeFirstFailures,
 } from "../src/lib/arena/classifier";
 import type { TraceResult } from "../src/lib/arena/types";
 
@@ -63,5 +65,33 @@ describe("classifier & heatmap", () => {
     expect(clusters[0]?.parameter).toBe("currency");
     expect(clusters[0]?.count).toBe(2);
     expect(clusters[0]?.modelsAffected).toEqual(["m1", "m2"]);
+  });
+
+  it("summarizes top first-failing field per tool", () => {
+    const summary = summarizeFirstFailures(sampleTraces);
+    expect(summary).toEqual([
+      {
+        toolName: "create_invoice",
+        parameter: "currency",
+        mode: "enum_hallucination",
+        count: 2,
+        totalToolFailures: 2,
+      },
+    ]);
+  });
+
+  it("computes deterministic schema hash that changes when schema changes", () => {
+    const hashA = computeSchemaHash([
+      { name: "pay", description: "Pay", inputSchema: { type: "object", properties: { amount: { type: "integer" } } } },
+    ]);
+    const hashA2 = computeSchemaHash([
+      { name: "pay", description: "Pay", inputSchema: { type: "object", properties: { amount: { type: "integer" } } } },
+    ]);
+    const hashB = computeSchemaHash([
+      { name: "pay", description: "Pay", inputSchema: { type: "object", properties: { amount: { type: "integer", minimum: 1 } } } },
+    ]);
+    expect(hashA).toBe(hashA2);
+    expect(hashA).not.toBe(hashB);
+    expect(hashA).toMatch(/^[0-9a-f]{8}$/);
   });
 });

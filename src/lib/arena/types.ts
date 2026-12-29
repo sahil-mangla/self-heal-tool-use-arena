@@ -132,6 +132,10 @@ export interface TraceResult {
   expectedTool: string;
   call: ToolCallEmitted | null;
   passed: boolean;
+  /** True when the tool call passed raw JSON Schema (ajv) validation. */
+  schemaValid?: boolean;
+  /** True when the call passed raw JSON Schema but failed backend contract checks. */
+  falseGreen?: boolean;
   issues: ValidationIssue[];
   error?: string;
 }
@@ -196,12 +200,23 @@ export interface ModelPassRate {
   rate: number; // 0..1
 }
 
+export interface FirstFailureEntry {
+  toolName: string;
+  parameter: string;
+  mode: FailureMode;
+  count: number;
+  totalToolFailures: number;
+}
+
 export interface ArenaRun {
   specId: string;
   specTitle: string;
   phase: "before" | "after";
   mode: "live" | "replay";
   recordedAt: string;
+  /** Optional schema hash/version metadata for detecting contract drift across runs. */
+  schemaVersion?: string;
+  schemaHash?: string;
   models: ModelConfig[];
   tasks: TestTask[];
   traces: TraceResult[];

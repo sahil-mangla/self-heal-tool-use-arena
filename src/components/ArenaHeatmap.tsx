@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { HeatmapData } from "@/lib/arena/types";
+import type { FirstFailureEntry, HeatmapData } from "@/lib/arena/types";
 
 export interface HeatmapFilter {
   modelId: string;
@@ -11,6 +11,7 @@ export interface HeatmapFilter {
 
 interface ArenaHeatmapProps {
   heatmap: HeatmapData;
+  firstFailures?: FirstFailureEntry[];
   activeFilter: HeatmapFilter | null;
   onSelectCell: (filter: HeatmapFilter | null) => void;
 }
@@ -27,7 +28,12 @@ function cellTone(count: number, maxCount: number): string {
   return "bg-bad-soft text-ink-2 border-rule-2";
 }
 
-export function ArenaHeatmap({ heatmap, activeFilter, onSelectCell }: ArenaHeatmapProps) {
+export function ArenaHeatmap({
+  heatmap,
+  firstFailures,
+  activeFilter,
+  onSelectCell,
+}: ArenaHeatmapProps) {
   const [view, setView] = useState<"mode" | "parameter">("mode");
 
   const columns = view === "mode" ? heatmap.modes : heatmap.parameters;
@@ -93,6 +99,25 @@ export function ArenaHeatmap({ heatmap, activeFilter, onSelectCell }: ArenaHeatm
           </div>
         </div>
       </div>
+
+      {firstFailures && firstFailures.length > 0 && (
+        <div className="px-4 py-2.5 border-b border-rule bg-paper-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-muted font-medium">Top first failure per tool:</span>
+          {firstFailures.map((entry) => (
+            <span
+              key={entry.toolName}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-paper-2 border border-rule text-ink-2"
+            >
+              <code className="measured text-cool">{entry.toolName}</code>
+              <span className="text-muted">→</span>
+              <code className="measured text-ink">{entry.parameter}</code>
+              <span className="text-muted">
+                ({entry.count}/{entry.totalToolFailures})
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="overflow-x-auto p-4">
         <table className="w-full border-separate border-spacing-1.5 text-left">

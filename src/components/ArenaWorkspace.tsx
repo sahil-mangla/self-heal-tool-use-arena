@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { filterTracesByCell } from "@/lib/arena/classifier";
+import { filterTracesByCell, summarizeFirstFailures } from "@/lib/arena/classifier";
 import { formatMarkdownReport } from "@/lib/arena/delta";
 import { serializeSpecForDisplay } from "@/lib/arena/parser";
 import type { RecordedFixture, SpecMeta } from "@/lib/fixtures/loader";
@@ -726,6 +726,7 @@ export function ArenaWorkspace({ specs, fixtures }: ArenaWorkspaceProps) {
             {activeTab === "heatmap" && (
               <ArenaHeatmap
                 heatmap={activeRun.heatmap}
+                firstFailures={summarizeFirstFailures(activeRun.traces)}
                 activeFilter={heatmapFilter}
                 onSelectCell={handleHeatmapSelect}
               />

@@ -384,13 +384,18 @@ export function validateToolCall(
     }
   }
 
+  const passed = issues.length === 0;
+  const falseGreen = schemaValid && !passed;
+
   return {
     taskId: task.id,
     taskTitle: task.title,
     modelId,
     expectedTool: task.expectedTool,
     call,
-    passed: issues.length === 0,
+    passed,
+    schemaValid,
+    falseGreen,
     issues,
   };
 }

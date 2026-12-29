@@ -1,8 +1,10 @@
 import type {
   FailureMode,
+  FirstFailureEntry,
   HeatmapCell,
   HeatmapData,
   ModelPassRate,
+  NormalizedTool,
   TraceResult,
 } from "./types";
 
@@ -184,4 +186,68 @@ export function filterTracesByCell(
       filterType === "mode" ? i.mode === column : i.parameter === column,
     );
   });
+}
+
+/**
+ * Returns the top first-failing field per tool based on `trace.issues[0]`.
+ */
+export function summarizeFirstFailures(traces: TraceResult[]): FirstFailureEntry[] {
+  const byTool = new Map<
+    string,
+    { total: number; counts: Map<string, { parameter: string; mode: FailureMode; count: number }> }
+  >();
+
+  for (const trace of traces) {
+    const first = trace.issues[0];
+    if (trace.passed || !first) continue;
+    let entry = byTool.get(trace.expectedTool);
+    if (!entry) {
+      entry = { total: 0, counts: new Map() };
+      byTool.set(trace.expectedTool, entry);
+    }
+    entry.total += 1;
+    const key = `${first.parameter}::${first.mode}`;
+    const prev = entry.counts.get(key);
+    if (prev) {
+      prev.count += 1;
+    } else {
+      entry.counts.set(key, {
+        parameter: first.parameter,
+        mode: first.mode,
+        count: 1,
+      });
+    }
+  }
+
+  return Array.from(byTool.entries())
+    .flatMap(([toolName, data]) => {
+      const top = Array.from(data.counts.values()).sort((a, b) => b.count - a.count)[0];
+      if (!top) return [];
+      return [
+        {
+          toolName,
+          parameter: top.parameter,
+          mode: top.mode,
+          count: top.count,
+          totalToolFailures: data.total,
+        },
+      ];
+    })
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
+ * Computes a deterministic short hash for a spec's tool schemas (FNV-1a 32-bit hex)
+ * so fixture replays can detect contract changes vs. model regressions.
+ */
+export function computeSchemaHash(tools: NormalizedTool[]): string {
+  const payload = JSON.stringify(
+    tools.map((t) => ({ name: t.name, inputSchema: t.inputSchema })),
+  );
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < payload.length; i += 1) {
+    hash ^= payload.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
