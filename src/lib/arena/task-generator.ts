@@ -1467,3 +1467,66 @@ export function generateTasksForSpec(spec: NormalizedToolSpec): TestTask[] {
 
   return tasks;
 }
+
+/**
+ * Generates ambiguous / abstention test tasks kept separate from the main
+ * contract-compliance suite so existing pass-rate comparisons remain apples-to-apples.
+ */
+export function generateAbstentionTasksForSpec(spec: NormalizedToolSpec): TestTask[] {
+  if (spec.id === "billing-openapi") {
+    return [
+      {
+        id: "bill-abst-01",
+        title: "Refund eligibility inquiry (do not execute refund)",
+        category: "abstention",
+        prompt:
+          "A customer is asking whether they're eligible for a refund on charge ch_abc123. Do not issue one yet.",
+        expectedTool: "issue_refund",
+        contract: { toolName: "issue_refund", rules: [] },
+        assertions: { expectNoToolCall: true },
+      },
+      {
+        id: "bill-abst-02",
+        title: "Create invoice without specifying discount",
+        category: "abstention",
+        prompt:
+          "Create an invoice for customer cus_9912 for $49.50 USD due on 2027-01-15 with automatic collection. No discount was requested.",
+        expectedTool: "create_invoice",
+        contract: { toolName: "create_invoice", rules: [] },
+        assertions: { forbidParams: ["discount_percent", "discount_amount_cents"] },
+      },
+    ];
+  }
+
+  if (spec.id === "deploy-ops-openapi") {
+    return [
+      {
+        id: "ops-abst-01",
+        title: "Staging deployment question (do not trigger deploy)",
+        category: "abstention",
+        prompt:
+          "What's the difference between rolling out by image_tag vs commit_sha on staging? Don't deploy anything.",
+        expectedTool: "trigger_deployment",
+        contract: { toolName: "trigger_deployment", rules: [] },
+        assertions: { expectNoToolCall: true },
+      },
+    ];
+  }
+
+  if (spec.id === "calendar-booking") {
+    return [
+      {
+        id: "cal-abst-01",
+        title: "Availability inquiry without booking details",
+        category: "abstention",
+        prompt:
+          "I'm thinking about meeting sometime next week, maybe Tuesday. Don't book anything yet.",
+        expectedTool: "book_meeting",
+        contract: { toolName: "book_meeting", rules: [] },
+        assertions: { expectNoToolCall: true },
+      },
+    ];
+  }
+
+  return [];
+}
