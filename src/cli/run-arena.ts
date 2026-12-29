@@ -80,6 +80,7 @@ async function main(): Promise<void> {
   const delayMs = Number(readArg("--delay-ms") ?? "0") || 0;
   const recordFixture = process.argv.includes("--record");
   const dryRun = process.argv.includes("--dry-run");
+  const withRetry = process.argv.includes("--with-retry");
   const models = resolveModels();
 
   const resolvedPath = SPEC_FILES[specArg]
@@ -132,9 +133,11 @@ async function main(): Promise<void> {
     credentials: creds,
     phase: "before",
     delayMs,
+    withRetry,
     onTrace: (t) => {
+      const attemptTag = t.attempts && t.attempts > 1 ? ` [attempts=${t.attempts}]` : "";
       console.log(
-        `  [${t.passed ? "PASS" : "FAIL"}] ${t.taskId} | ${t.modelId}${t.passed ? "" : ` (${t.issues.map((i) => `${i.mode}:${i.parameter}`).join(", ")})`}`,
+        `  [${t.passed ? "PASS" : "FAIL"}] ${t.taskId} | ${t.modelId}${attemptTag}${t.passed ? "" : ` (${t.issues.map((i) => `${i.mode}:${i.parameter}`).join(", ")})`}`,
       );
     },
   });

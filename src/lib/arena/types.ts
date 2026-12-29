@@ -92,7 +92,8 @@ export interface TestTask {
     | "date_or_format"
     | "nested_object"
     | "mutual_exclusion"
-    | "unit_ambiguity";
+    | "unit_ambiguity"
+    | "abstention";
   prompt: string;
   expectedTool: string;
   /** Hidden backend contract rules enforced in addition to tool JSON Schema */
@@ -105,6 +106,10 @@ export interface TestTask {
     forbidBoth?: [string, string][];
     /** Numeric range assertions on specific paths */
     numericRanges?: Record<string, { min?: number; max?: number; unitNote?: string }>;
+    /** When true, the correct behavior is to skip calling any tool (e.g. ambiguous request). */
+    expectNoToolCall?: boolean;
+    /** Optional parameter paths that must remain unset when the user did not specify them. */
+    forbidParams?: string[];
   };
 }
 
@@ -125,6 +130,13 @@ export interface ValidationIssue {
   received?: string;
 }
 
+export interface StructuredValidationError {
+  code: string;
+  field: string;
+  allowed?: string[];
+  hint?: string;
+}
+
 export interface TraceResult {
   taskId: string;
   taskTitle: string;
@@ -136,6 +148,10 @@ export interface TraceResult {
   schemaValid?: boolean;
   /** True when the call passed raw JSON Schema but failed backend contract checks. */
   falseGreen?: boolean;
+  /** Number of attempts taken (1 for single-shot, 2 when bounded 1-shot retry ran). */
+  attempts?: number;
+  /** Structured error payloads returned for bounded retry debugging. */
+  structuredErrors?: StructuredValidationError[];
   issues: ValidationIssue[];
   error?: string;
 }

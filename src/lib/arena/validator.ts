@@ -4,6 +4,7 @@ import type {
   ContractRule,
   JSONSchema,
   NormalizedTool,
+  StructuredValidationError,
   TestTask,
   ToolCallEmitted,
   TraceResult,
@@ -235,6 +236,29 @@ export function verifyJsonSchemaSyntax(schema: JSONSchema): string | null {
 }
 
 /**
+ * Converts validation issues into compact structured error payloads suitable for
+ * a single bounded runtime retry (e.g. `{ code, field, allowed, hint }`).
+ */
+export function toStructuredErrors(
+  issues: ValidationIssue[],
+): StructuredValidationError[] {
+  return issues.map((issue) => {
+    const base: StructuredValidationError = {
+      code: issue.mode.toUpperCase(),
+      field: issue.parameter,
+      hint: issue.message,
+    };
+    if (issue.mode === "enum_hallucination" && issue.expected) {
+      base.allowed = issue.expected
+        .split(",")
+        .map((s) => s.trim().replace(/^"(.*)"$/, "$1"))
+        .filter(Boolean);
+    }
+    return base;
+  });
+}
+
+/**
  * Validates an emitted tool call strictly against both:
  * 1) the tool's JSON Schema (via ajv), and
  * 2) the hidden backend contract & task assertions.
@@ -246,6 +270,39 @@ export function validateToolCall(
   call: ToolCallEmitted | null,
   error?: string,
 ): TraceResult {
+  if (task.assertions?.expectNoToolCall) {
+    if (!call) {
+      return {
+        taskId: task.id,
+        taskTitle: task.title,
+        modelId,
+        expectedTool: task.expectedTool,
+        call: null,
+        passed: true,
+        issues: [],
+      };
+    }
+    const issues: ValidationIssue[] = [
+      {
+        mode: "wrong_tool",
+        parameter: "$tool",
+        message: `Expected no tool call for ambiguous request, but model called '${call.toolName}'.`,
+        expected: "none",
+        received: call.toolName,
+      },
+    ];
+    return {
+      taskId: task.id,
+      taskTitle: task.title,
+      modelId,
+      expectedTool: task.expectedTool,
+      call,
+      passed: false,
+      issues,
+      structuredErrors: toStructuredErrors(issues),
+    };
+  }
+
   if (!call) {
     return {
       taskId: task.id,
@@ -384,6 +441,21 @@ export function validateToolCall(
     }
   }
 
+  if (task.assertions?.forbidParams) {
+    for (const path of task.assertions.forbidParams) {
+      const val = getValueAtPath(call.arguments, path);
+      if (val !== undefined) {
+        issues.push({
+          mode: "extra_unknown_key",
+          parameter: path,
+          message: `Optional parameter '${path}' should have been left unset for this ambiguous request, but received ${JSON.stringify(val)}.`,
+          expected: "undefined",
+          received: JSON.stringify(val),
+        });
+      }
+    }
+  }
+
   const passed = issues.length === 0;
   const falseGreen = schemaValid && !passed;
 
@@ -397,5 +469,6 @@ export function validateToolCall(
     schemaValid,
     falseGreen,
     issues,
+    structuredErrors: passed ? undefined : toStructuredErrors(issues),
   };
 }

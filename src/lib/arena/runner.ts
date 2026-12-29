@@ -1,4 +1,4 @@
-import { buildHeatmap, computePassRates } from "./classifier";
+import { buildHeatmap, computePassRates, computeSchemaHash } from "./classifier";
 import { validateToolCall } from "./validator";
 import type {
   ArenaRun,
@@ -391,11 +391,13 @@ export interface RunArenaOptions {
   credentials: ProviderCredentials;
   phase: "before" | "after";
   delayMs?: number;
+  /** When true, performs at most 1 bounded retry using structured validation errors. */
+  withRetry?: boolean;
   onTrace?: (trace: TraceResult) => void;
 }
 
 export async function runLiveArenaPhase(opts: RunArenaOptions): Promise<ArenaRun> {
-  const { spec, tasks, models, credentials, phase, delayMs = 0, onTrace } = opts;
+  const { spec, tasks, models, credentials, phase, delayMs = 0, withRetry = false, onTrace } = opts;
   const traces: TraceResult[] = [];
 
   for (let i = 0; i < tasks.length; i++) {
@@ -407,9 +409,35 @@ export async function runLiveArenaPhase(opts: RunArenaOptions): Promise<ArenaRun
       models.map(async (m) => {
         try {
           const call = await invokeModelForToolCall(m, credentials, spec.tools, task.prompt);
-          return validateToolCall(task, m.id, spec.tools, call);
+          const firstTrace = validateToolCall(task, m.id, spec.tools, call);
+          if (
+            !withRetry ||
+            firstTrace.passed ||
+            !firstTrace.call ||
+            !firstTrace.structuredErrors?.length
+          ) {
+            return { ...firstTrace, attempts: 1 };
+          }
+
+          const retryPrompt = `${task.prompt}\n\nPrevious tool call failed validation with structured errors:\n${JSON.stringify(firstTrace.structuredErrors, null, 2)}\n\nPlease call the tool again fixing only those errors.`;
+          const retryCall = await invokeModelForToolCall(m, credentials, spec.tools, retryPrompt);
+          const mergedCall: ToolCallEmitted | null = retryCall
+            ? {
+                ...retryCall,
+                latencyMs: firstTrace.call.latencyMs + retryCall.latencyMs,
+                inputTokens:
+                  (firstTrace.call.inputTokens ?? 0) + (retryCall.inputTokens ?? 0) || undefined,
+                outputTokens:
+                  (firstTrace.call.outputTokens ?? 0) + (retryCall.outputTokens ?? 0) || undefined,
+              }
+            : null;
+          const retryTrace = validateToolCall(task, m.id, spec.tools, mergedCall);
+          return { ...retryTrace, attempts: 2 };
         } catch (err) {
-          return validateToolCall(task, m.id, spec.tools, null, (err as Error).message);
+          return {
+            ...validateToolCall(task, m.id, spec.tools, null, (err as Error).message),
+            attempts: 1,
+          };
         }
       }),
     );
@@ -430,6 +458,8 @@ export async function runLiveArenaPhase(opts: RunArenaOptions): Promise<ArenaRun
     phase,
     mode: "live",
     recordedAt: new Date().toISOString(),
+    schemaVersion: spec.version,
+    schemaHash: computeSchemaHash(spec.tools),
     models,
     tasks,
     traces,

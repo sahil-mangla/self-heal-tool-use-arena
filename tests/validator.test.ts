@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseToolSpec } from "../src/lib/arena/parser";
 import { generateTasksForSpec } from "../src/lib/arena/task-generator";
-import { validateToolCall } from "../src/lib/arena/validator";
+import { toStructuredErrors, validateToolCall } from "../src/lib/arena/validator";
 
 const billingRaw = fs.readFileSync(
   path.join(process.cwd(), "specs/billing-openapi.yaml"),
@@ -103,5 +103,64 @@ describe("validateToolCall", () => {
     });
     expect(trace.passed).toBe(false);
     expect(trace.issues.some((i) => i.mode === "mutual_exclusion")).toBe(true);
+  });
+
+  it("formats enum issues into structured retry errors", () => {
+    const structured = toStructuredErrors([
+      {
+        mode: "enum_hallucination",
+        parameter: "currency",
+        message: 'Value "USD" not in allowed enum.',
+        expected: '"usd", "eur", "gbp"',
+        received: '"USD"',
+      },
+    ]);
+    expect(structured).toEqual([
+      {
+        code: "ENUM_HALLUCINATION",
+        field: "currency",
+        allowed: ["usd", "eur", "gbp"],
+        hint: 'Value "USD" not in allowed enum.',
+      },
+    ]);
+  });
+
+  it("supports abstention checks (expectNoToolCall and forbidParams)", () => {
+    const base = billingTasks.find((t) => t.id === "bill-01")!;
+    const noCallTask = {
+      ...base,
+      id: "abst-01",
+      category: "abstention" as const,
+      assertions: { expectNoToolCall: true },
+    };
+    expect(validateToolCall(noCallTask, "m1", billingSpec.tools, null).passed).toBe(true);
+    expect(
+      validateToolCall(noCallTask, "m1", billingSpec.tools, {
+        toolName: "create_invoice",
+        arguments: {},
+        latencyMs: 50,
+      }).passed,
+    ).toBe(false);
+
+    const forbidTask = {
+      ...base,
+      id: "abst-02",
+      category: "abstention" as const,
+      assertions: { forbidParams: ["discount_percent"] },
+    };
+    const withParam = validateToolCall(forbidTask, "m1", billingSpec.tools, {
+      toolName: "create_invoice",
+      arguments: {
+        customer_id: "cus_9912",
+        amount: 4950,
+        currency: "usd",
+        due_date: "2027-01-15",
+        collection_method: "charge_automatically",
+        discount_percent: 10,
+      },
+      latencyMs: 80,
+    });
+    expect(withParam.passed).toBe(false);
+    expect(withParam.issues.some((i) => i.parameter === "discount_percent")).toBe(true);
   });
 });
